@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agnitra brochure</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* A4 landscape tri-fold: 297 x 210 mm, 3 panel x 99 mm. 1 px = 1/96 in. */
+  @page { size: 297mm 210mm; margin: 0; }
+  :root { --bg: #070605; --ink: #f4eee8; --mute: #b5a89c; --dim: #8a7c70; --line: rgba(244,238,232,.14);
+          --e1: #ffd27a; --e2: #ff8a3d; --e3: #e8401c; --ok: #2f9e6b; --w: #e6b422; --s: #f07a1a; --a: #d62f2f; --light: #f7f3ee; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font: 400 13.5px/1.45 Inter, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 297mm; height: 210mm; display: grid; grid-template-columns: repeat(3, 99mm); overflow: hidden; page-break-after: always; break-after: page; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  .panel { position: relative; padding: 11mm 9mm 9mm; overflow: hidden; }
+  .panel + .panel { border-left: 1px dashed rgba(244,238,232,.06); }
+  .mono { font-family: 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; }
+  .k { font-size: 9.5px; color: var(--e2); margin-bottom: 6px; }
+  h2 { font: 700 23px/1.12 'Space Grotesk', sans-serif; letter-spacing: -.01em; margin-bottom: 9px; }
+  p { color: #dcd2c8; }
+  p + p { margin-top: 7px; }
+  .ember { background: linear-gradient(90deg, var(--e1), var(--e2) 45%, var(--e3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .light { background: var(--light); border-radius: 10px; overflow: hidden; }
+  .light img, .img img { display: block; width: 100%; }
+  .cap { font-size: 9.5px; color: var(--dim); margin-top: 5px; }
+  .note { font-size: 10px; color: var(--dim); border-left: 3px solid var(--w); padding-left: 8px; margin-top: 10px; }
+  ul.l { list-style: none; }
+  ul.l li { display: grid; grid-template-columns: 22px 1fr; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  ul.l li i { font-style: normal; font: 500 10.5px 'JetBrains Mono', monospace; color: var(--e2); padding-top: 2px; }
+  ul.l li small { display: block; font-size: 10.5px; color: var(--dim); }
+  .stat { border-top: 2px solid #ff6a2b; padding-top: 6px; margin-top: 12px; }
+  .stat b { display: block; font: 700 26px/1 'Space Grotesk', sans-serif; }
+  .stat span { font-size: 11px; color: var(--mute); }
+  .wrow { display: grid; grid-template-columns: 125px 1fr 34px; gap: 8px; align-items: center; font-size: 12.5px; margin: 7px 0; }
+  .wbar { height: 9px; border-radius: 4px; background: rgba(244,238,232,.1); overflow: hidden; }
+  .wbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--e1), var(--e3)); }
+  .wrow em { font-style: normal; font: 500 10px 'JetBrains Mono', monospace; color: var(--mute); text-align: right; }
+  .scale { display: grid; grid-template-columns: 22fr 23fr 25fr 30fr; gap: 3px; margin-top: 8px; }
+  .scale div { border-radius: 5px; padding: 6px 6px; font: 600 11.5px Inter, sans-serif; color: #fff; }
+  .scale small { display: block; font: 500 8.5px 'JetBrains Mono', monospace; opacity: .85; }
+  .num { display: flex; align-items: baseline; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-top: 6px; }
+  .num b { font: 700 26px/1 'Space Grotesk', sans-serif; }
+  .num span { font-weight: 600; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { font-weight: 600; }
+  td:nth-child(2) { font: 500 10.5px 'JetBrains Mono', monospace; color: var(--e1); white-space: nowrap; padding-right: 6px; }
+  td small { display: block; font-weight: 400; color: var(--mute); font-size: 10.5px; }
+  td:nth-child(2) { text-align: right; }
+
+  /* cover */
+  .cover { padding: 0; }
+  .cover img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+  .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7,6,5,.95) 0%, rgba(7,6,5,.6) 42%, rgba(7,6,5,.1) 70%, rgba(7,6,5,.85) 100%); }
+  .cover .in { position: absolute; inset: 11mm 9mm 10mm; z-index: 1; display: flex; flex-direction: column; }
+  .cover h1 { font: 700 46px/0.95 'Space Grotesk', sans-serif; letter-spacing: -.03em; margin-top: auto; }
+  .cover .sub { font: 600 19px/1.15 'Space Grotesk', sans-serif; margin-top: 10px; }
+  .cover .logo { width: 54px; height: 54px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ================= SISI LUAR: [lipatan dalam | belakang | sampul] ================= -->
+<div class="sheet">
+  <!-- lipatan dalam: masalah -->
+  <section class="panel">
+    <div class="k mono">The problem</div>
+    <h2>The most dangerous peat fires burn where no one can see them</h2>
+    <p>Every dry season, Indonesia’s peatlands burn. Peat fires smoulder up to a metre underground, at 200–600 °C, spreading below the surface for days and releasing dense haze.</p>
+    <p>A satellite hotspot appears only once heat reaches the surface. By then the fire has already taken hold.</p>
+    <div class="stat"><b>≤ 1 m</b><span>smouldering depth below the surface</span></div>
+    <div class="stat"><b>200–600 °C</b><span>inside a smouldering peat layer</span></div>
+    <div class="stat"><b>Surface only</b><span>what a satellite hotspot can see</span></div>
+    <div class="img" style="margin-top:14px;border-radius:10px;overflow:hidden"><img src="img/fire_grid.jpg" alt="" style="height:150px;object-fit:cover;object-position:35% 50%"></div>
+    <div class="cap">Smouldering peat with a grid of Agnitra nodes (3D render).</div>
+  </section>
+
+  <!-- belakang: akses + kontak -->
+  <section class="panel">
+    <div class="k mono">Access for everyone</div>
+    <h2>Free for communities</h2>
+    <table>
+      <tr><td>Public<small>live risk map for everyone</small></td><td>Free</td></tr>
+      <tr><td>Warga+<small>no ads, ATLAS assistant</small></td><td>Rp29k/mo</td></tr>
+      <tr><td>Mitra Node<small>per site: landowners, farmer groups, BUMDes</small></td><td>Rp149k/mo</td></tr>
+      <tr><td>Instansi<small>BPBD, Manggala Agni, plantations</small></td><td>from Rp2.5M/mo</td></tr>
+    </table>
+    <p style="margin-top:10px;font-size:11.5px">Node: buy for Rp4.75 M (incl. 3 months Mitra), or Rp1.49 M/year software with a loaned node. Public nodes grow into open peatland data for Indonesia.</p>
+    <div style="margin-top:16px;display:flex;gap:12px;align-items:center">
+      <img src="../poster/img/qr.png" alt="QR" style="width:78px;height:78px;border:5px solid var(--light);border-radius:6px">
+      <div><div class="mono" style="font-size:9px;color:var(--dim)">Explore the live map</div>
+        <div style="font:700 17px 'Space Grotesk',sans-serif">agnitra-id.web.app</div></div>
+    </div>
+    <div style="position:absolute;left:9mm;right:9mm;bottom:9mm">
+      <div class="note" style="margin-bottom:12px">All results shown come from a simulation with synthetic data. Agnitra has not yet been field-tested.</div>
+      <div style="font-size:11px;color:var(--mute)"><b style="color:var(--ink)">[Author 1] · [Author 2] · [Author 3]</b><br>Supervisor: [Name] · [School / Institution]</div>
+      <div class="mono" style="font-size:9px;color:var(--dim);margin-top:6px">AISEEF 2026 · Innovation Science</div>
+    </div>
+  </section>
+
+  <!-- sampul -->
+  <section class="panel cover">
+    <img class="bg" src="../poster/img/landscape.jpg" alt="">
+    <div class="in">
+      <div class="mono" style="font-size:9.5px;color:var(--e2)">AISEEF 2026 · Innovation Science</div>
+      <svg class="logo" style="margin-top:auto" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e8401c"/></linearGradient></defs><polygon points="16,1 29,8.5 29,23.5 16,31 3,23.5 3,8.5" fill="#0f0c0a" stroke="url(#g)" stroke-width="1.6"/><path d="M16 7c1 4 5 6 5 10.5a5 5 0 0 1-10 0c0-2.4 1.6-4 2.4-5.6 0 2.4.8 3.2 2.4 3.2-.8-2.4-.8-5 .2-8.1z" fill="url(#g)"/></svg>
+      <h1 style="margin-top:0">AGNITRA</h1>
+      <div class="sub">Sector-based early warning for <span class="ember">underground peat fires</span></div>
+      <div style="font-size:11px;color:var(--mute);margin-top:8px"><i>Agni</i> (fire) + <i>Netra</i> (eye)</div>
+      <div style="font:700 15px 'Space Grotesk',sans-serif;margin-top:16px" class="ember">Detect. Warn. Protect.</div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= SISI DALAM ================= -->
+<div class="sheet">
+  <section class="panel">
+    <div class="k mono">01 · The node</div>
+    <h2>Measures heat <span class="ember">below</span> the surface</h2>
+    <div style="display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:start">
+      <div class="light"><img src="../poster/img/node_hero.jpg" alt=""></div>
+      <ul class="l">
+        <li><i>01</i><div>Peat temperature<small>0 · −30 · −60 · −100 cm</small></div></li>
+        <li><i>02</i><div>Peat moisture<small>capacitive, −30 cm</small></div></li>
+        <li><i>03</i><div>Air temp. &amp; humidity<small>CO / CH₄ optional</small></div></li>
+        <li><i>04</i><div>Solar &amp; radio<small>20 W · LoRa / 4G</small></div></li>
+      </ul>
+    </div>
+    <div class="mono" style="font-size:9px;color:var(--mute);margin:14px 0 4px">Risk score 0–100 · prototype weights</div>
+    <div class="wrow">Deep-layer heat<div class="wbar"><i style="width:100%"></i></div><em>0.34</em></div>
+    <div class="wrow">Carbon monoxide<div class="wbar"><i style="width:76%"></i></div><em>0.26</em></div>
+    <div class="wrow">Inverted gradient<div class="wbar"><i style="width:65%"></i></div><em>0.22</em></div>
+    <div class="wrow">Dryness<div class="wbar"><i style="width:29%"></i></div><em>0.10</em></div>
+    <div class="wrow">Methane<div class="wbar"><i style="width:24%"></i></div><em>0.08</em></div>
+    <div class="scale">
+      <div style="background:var(--ok)">Normal<small>&lt; 22</small></div>
+      <div style="background:var(--w);color:#1d1606">Waspada<small>22–45</small></div>
+      <div style="background:var(--s)">Siaga<small>45–70</small></div>
+      <div style="background:var(--a)">Awas<small>≥ 70</small></div>
+    </div>
+    <p style="margin-top:10px;font-size:11.5px">An inverted gradient (deeper layers hotter than the surface) is the signature of a fire burning underground.</p>
+  </section>
+
+  <section class="panel">
+    <div class="k mono">02 · From readings to a location</div>
+    <h2>Many nodes, one fire point</h2>
+    <p>Nodes are installed as a grid. When several nearby nodes warm up, their readings are combined to <b>triangulate</b> where the fire is burning.</p>
+    <div class="img" style="margin-top:10px;border-radius:10px;overflow:hidden;border:1px solid var(--line)"><img src="../poster/img/triangulation.png" alt="" style="height:215px;object-fit:cover;object-position:45% 45%"></div>
+    <div class="cap">Schematic: rings from three warm nodes meet at the estimated fire location.</div>
+    <ul class="l" style="margin-top:8px">
+      <li><i>9</i><div>Node cell<small>H3 resolution 9 · ≈ 0.1 km²</small></div></li>
+      <li><i>7</i><div>Warning sector<small>≈ 5 km² · worst node sets the status</small></div></li>
+      <li><i>5</i><div>Regional view<small>≈ 252 km²</small></div></li>
+    </ul>
+    <p style="margin-top:8px;font-size:11.5px">Neighbouring sectors are flagged automatically, and village sirens watch a two-ring radius. Private nodes hide raw data, but a Siaga or Awas still raises the sector.</p>
+  </section>
+
+  <section class="panel">
+    <div class="k mono">03 · Simulation result</div>
+    <h2>Warning while the surface still looks normal</h2>
+    <div class="light"><img src="../poster/img/fig4_timeline.png" alt="" style="height:230px;object-fit:cover;object-position:50% 0"></div>
+    <div class="cap">Node AGN-0003: temperature by depth and CO after a simulated ignition.</div>
+    <div class="mono" style="font-size:9px;color:var(--mute);margin:10px 0 0">Time after simulated ignition</div>
+    <div class="num" style="border-color:var(--w)"><b>7.5 h</b><span style="color:var(--w)">Waspada</span></div>
+    <div class="num" style="border-color:var(--s)"><b>13.0 h</b><span style="color:var(--s)">Siaga</span></div>
+    <div class="num" style="border-color:var(--a)"><b>19.5 h</b><span style="color:var(--a)">Awas</span></div>
+    <p style="margin-top:9px;font-size:11.5px">30 simulated nodes, 3 landscapes, 20,190 readings. Surface temperature stayed normal; no false alarms on the synthetic baseline.</p>
+    <div class="note">Synthetic data. Not yet field-tested; weights not yet field-calibrated.</div>
+  </section>
+</div>
+
+<script>
+  // ukur luapan tiap panel (dibaca lewat --dump-dom)
+  window.addEventListener('load', () => setTimeout(() => {
+    const out = [...document.querySelectorAll('.panel:not(.cover)')].map((p, i) => {
+      const lim = p.getBoundingClientRect().bottom; let max = 0;
+      p.querySelectorAll('*').forEach(e => { if (getComputedStyle(e).position !== 'absolute') max = Math.max(max, e.getBoundingClientRect().bottom); });
+      return i + ':' + Math.round(lim - max);
+    });
+    document.body.setAttribute('data-fit', out.join(' '));
+  }, 1500));
+</script>
+</body>
+</html>

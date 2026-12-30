@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tentang Kami · Agnitra</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <section class="page-head" style="max-width:820px;padding-top:60px">
+    <span class="eyebrow">Tentang kami</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem)">Agni + Netra: mata yang mengawasi api.</h1>
+    <p class="muted" style="font-size:1.1rem"><strong>Agnitra</strong>: <em>A Sector-Based Early Warning System for Underground Peat Fire Detection Using Multi-Depth Sensor Networks and Remote Laser Gas Sensing.</em></p>
+    <p class="muted">Nama Agnitra berasal dari bahasa Sanskerta <em>agni</em> (api) dan <em>netra</em> (mata). Kami membangun jaringan sensor terbuka yang melihat api gambut sebelum ia muncul ke permukaan, agar desa, regu pemadam, dan pemerintah punya waktu untuk bertindak.</p>
+  </section>
+
+  <section class="grid grid-3" style="margin:30px 0 60px">
+    <div class="card"><h3>🎯 Misi</h3><p class="muted">Memberi peringatan dini kebakaran gambut bawah permukaan yang akurat, terjangkau, dan dapat diakses publik.</p></div>
+    <div class="card"><h3>🌐 Data terbuka</h3><p class="muted">Setiap node publik menambah data bersama. Tujuan kami: big data gambut Indonesia yang bisa dipakai peneliti dan pembuat kebijakan.</p></div>
+    <div class="card"><h3>🤝 Gotong royong</h3><p class="muted">Pemilik node, warga pelapor, donatur, dan instansi bersama-sama menjaga gambut tetap basah.</p></div>
+  </section>
+
+  <section class="card" style="margin-bottom:60px">
+    <h2>Arsitektur sistem</h2>
+    <div class="grid grid-2" style="margin-top:16px">
+      <div>
+        <h4>1 · Node sensor</h4><p class="muted small">Probe termistor di permukaan, −30, −60, −100 cm; sensor kelembapan dan muka air tanah; kepala laser TDLAS untuk CO/CH₄; panel surya; uplink LoRa/4G.</p>
+        <h4>2 · Server pusat</h4><p class="muted small">Semua node mengunggah data ke server Agnitra lewat API ber-kunci per node. Server memvalidasi, menyimpan data time-series, menghitung skor risiko, dan menyiarkan pembaruan secara real time.</p>
+        <h4>3 · Grid sektor H3</h4><p class="muted small">Posisi node dipetakan ke sel H3 resolusi 9; peringatan diagregasi per sektor resolusi 7 (±5 km²). Status sektor = status tertinggi dari node di dalamnya.</p>
+      </div>
+      <div>
+        <h4>4 · Privasi node</h4><p class="muted small">Pemilik memilih node publik atau privat. Data mentah node privat hanya terlihat oleh pemilik dan super admin, tetapi status Siaga/Awas tetap menaikkan status sektor demi keselamatan publik.</p>
+        <h4>5 · Peringatan pemukiman</h4><p class="muted small">Perangkat penerima di desa terdekat (sirene, LED, layar) memantau cincin sektor H3 di sekitarnya dan menyala otomatis.</p>
+        <h4>6 · ATLAS AI</h4><p class="muted small">Asisten AI untuk pelanggan: merangkum risiko, menganalisis tren node, dan menyarankan langkah keselamatan berdasarkan data terkini.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin-bottom:80px">
+    <h2>Status peringatan</h2>
+    <div class="grid grid-4" id="levels" style="margin-top:16px"></div>
+    <div class="card" style="margin-top:24px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center">
+      <div><h3 style="margin:0">Ingin bermitra atau memasang node?</h3><p class="muted" style="margin:4px 0 0">Hubungi kami di <a href="mailto:halo@agnitra.id">halo@agnitra.id</a>.</p></div>
+      <div class="row" style="flex:0 0 auto"><a class="btn btn-primary" href="/pricing#beli" style="color:#fff">Pasang node</a><a class="btn" href="/pricing#donasi">Donasi</a></div>
+    </div>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+<script type="module">
+  import { initPage } from '/assets/js/common.js';
+  const { config } = await initPage();
+  document.getElementById('levels').innerHTML = config.risk_levels.map((l) => `<div class="card" style="border-top:4px solid ${l.color}"><strong style="color:${l.color}">${l.name}</strong><p class="small muted" style="margin:6px 0 0">${l.action}</p></div>`).join('');
+</script>
+</body>
+</html>

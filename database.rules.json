@@ -1,0 +1,167 @@
+{
+  "rules": {
+    "config": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "meta": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "readings_count": {
+        ".write": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() >= data.val()"
+      }
+    },
+    "admins": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && $uid === auth.uid && auth.token.email_verified === true && auth.token.email === 'mersif.storage1@gmail.com'",
+        ".validate": "newData.val() === true"
+      }
+    },
+    "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && newData.exists() && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())",
+        ".validate": "newData.hasChildren(['email', 'role', 'plan', 'points'])",
+        "email": {
+          ".validate": "newData.isString()"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "role": {
+          ".validate": "root.child('admins').child(auth.uid).exists() || newData.val() === data.val() || (!data.exists() && newData.val() === 'public') || (data.val() === 'public' && newData.val() === 'owner')"
+        },
+        "plan": {
+          ".validate": "root.child('admins').child(auth.uid).exists() || newData.val() === data.val() || (!data.exists() && newData.val() === 'free')"
+        },
+        "plan_until": {
+          ".validate": "root.child('admins').child(auth.uid).exists() || newData.val() === data.val()"
+        },
+        "points": {
+          ".validate": "newData.isNumber() && (root.child('admins').child(auth.uid).exists() || newData.val() === data.val() || (!data.exists() && newData.val() === 20))"
+        },
+        "watch_cells": {
+          "$cell": {
+            ".validate": "newData.val() === true"
+          }
+        },
+        "$other": {
+          ".validate": "$other === 'avatar' || $other === 'created_at'"
+        }
+      }
+    },
+    "points_log": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+      }
+    },
+    "nodes": {
+      ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || (query.orderByChild === 'owner' && query.equalTo === auth.uid))",
+      ".indexOn": [
+        "owner"
+      ],
+      "$id": {
+        ".read": "auth != null && data.child('owner').val() === auth.uid",
+        ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+        "owner": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && newData.parent().child('claim_proof').val() === root.child('claims').child($id).val()"
+        },
+        "claim_proof": {
+          ".write": "auth != null && !root.child('nodes').child($id).child('owner').exists()"
+        },
+        "$field": {
+          ".write": "auth != null && root.child('nodes').child($id).child('owner').val() === auth.uid && ($field === 'name' || $field === 'lat' || $field === 'lng' || $field === 'cell' || $field === 'sector' || $field === 'is_public' || $field === 'device')"
+        }
+      }
+    },
+    "claims": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "pub": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('nodes').child($id).child('owner').val() === auth.uid || root.child('nodes').child($id).child('device').val() === auth.uid)"
+      }
+    },
+    "status": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('nodes').child($id).child('owner').val() === auth.uid || root.child('nodes').child($id).child('device').val() === auth.uid)",
+        "level": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+        }
+      }
+    },
+    "latest": {
+      "$id": {
+        ".read": "root.child('pub').child($id).exists() || (auth != null && (root.child('admins').child(auth.uid).exists() || root.child('nodes').child($id).child('owner').val() === auth.uid))",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('nodes').child($id).child('device').val() === auth.uid)"
+      }
+    },
+    "readings": {
+      "$id": {
+        ".read": "root.child('pub').child($id).exists() || (auth != null && (root.child('admins').child(auth.uid).exists() || root.child('nodes').child($id).child('owner').val() === auth.uid))",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('nodes').child($id).child('device').val() === auth.uid)",
+        "$ts": {
+          ".validate": "$ts.length === 13 && newData.hasChildren(['risk_score', 'risk_level'])"
+        }
+      }
+    },
+    "alerts": {
+      ".read": true,
+      ".indexOn": [
+        "sector",
+        "ts"
+      ],
+      "$a": {
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (!data.exists() && root.child('nodes').child(newData.child('node_id').val()).child('device').val() === auth.uid))"
+      }
+    },
+    "reports": {
+      ".read": true,
+      ".indexOn": [
+        "sector"
+      ],
+      "$r": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending') || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "payments": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$p": {
+        ".read": "auth != null && data.child('uid').val() === auth.uid",
+        ".write": "(!data.exists() && newData.child('status').val() === 'pending' && newData.child('amount').isNumber() && (auth == null ? !newData.child('uid').exists() : newData.child('uid').val() === auth.uid)) || (auth != null && root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "redeems": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$r": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending') || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "donations_public": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "ads": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "gateways": {
+      ".read": true,
+      "$g": {
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (!data.exists() && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid)"
+      }
+    },
+    "sat": {
+      ".read": true,
+      ".write": false
+    }
+  }
+}

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Agnitra</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .node-card { display: grid; gap: 10px; }
+    .node-card .top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+    .kv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: .85rem; }
+    .kv div { background: var(--panel-2); border-radius: 8px; padding: 8px; }
+    .kv b { display: block; font-size: 1.05rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .keybox { background: var(--bg-2); border: 1px dashed var(--ember); padding: 12px; border-radius: 10px; word-break: break-all; }
+    @media (max-width: 600px) { .kv { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <div class="page-head">
+    <h2 id="hello">Dashboard</h2>
+    <p class="muted" id="sub"></p>
+  </div>
+  <div class="grid grid-4" id="summary"></div>
+  <div class="tabs" style="margin-top:28px" id="tabs">
+    <button data-tab="nodes" class="active">📡 Node saya</button>
+    <button data-tab="watch">⭐ Sektor dipantau</button>
+    <button data-tab="gateways">🔔 Perangkat pemukiman</button>
+    <button data-tab="points">🎁 Poin</button>
+  </div>
+  <section id="tab-nodes"></section>
+  <section id="tab-watch" class="hidden"></section>
+  <section id="tab-gateways" class="hidden"></section>
+  <section id="tab-points" class="hidden"></section>
+  <div id="ad-slot" style="margin:28px 0"></div>
+  <div style="height:60px"></div>
+</main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script type="module">
+  import { initPage, api, levelBadge, esc, ago, rupiah, toast, modal, inlineAd, fmtTime, LEVELS } from '/assets/js/common.js';
+  import { historyChart } from '/assets/js/charts.js';
+
+  const { user, config } = await initPage({ requireAuth: true });
+  document.getElementById('hello').textContent = `Halo, ${user.name.split(' ')[0]} 👋`;
+  const roleName = { public: 'Masyarakat', owner: 'Pemilik node', superadmin: 'Super admin' }[user.role];
+  document.getElementById('sub').innerHTML = `${roleName} · paket <b>${esc(user.plan_name)}</b>${user.plan_until ? ` hingga ${fmtTime(user.plan_until)}` : ''} · <a href="/pricing">ubah paket</a>`;
+  inlineAd(document.getElementById('ad-slot'));
+
+  const tabs = document.querySelectorAll('#tabs button');
+  tabs.forEach((b) => b.onclick = () => {
+    tabs.forEach((x) => x.classList.toggle('active', x === b));
+    document.querySelectorAll('main > section').forEach((s) => s.classList.toggle('hidden', s.id !== 'tab-' + b.dataset.tab));
+    ({ nodes: renderNodes, watch: renderWatch, gateways: renderGateways, points: renderPoints })[b.dataset.tab]();
+  });
+
+  const showKey = (title, key, extra = '') => modal(`<h3>${title}</h3><p class="small muted">Kredensial perangkat (email / kata sandi) untuk firmware. Hanya ditampilkan sekali; buat ulang bila hilang.</p>
+    <div class="keybox mono">${esc(key)}</div>${extra}<button class="btn btn-block" style="margin-top:12px" onclick="navigator.clipboard.writeText('${esc(key)}')">Salin</button>`);
+
+  // ---------- Ringkasan ----------
+  async function renderSummary() {
+    const [nodes, pts] = await Promise.all([api('/my/nodes'), api('/my/points')]);
+    const worst = nodes.reduce((m, n) => Math.max(m, n.risk_level ?? 0), 0);
+    document.getElementById('summary').innerHTML = `
+      <div class="card"><div class="stat">${nodes.length}</div><div class="stat-label">Node milik saya (${nodes.filter((n) => n.online).length} online)</div></div>
+      <div class="card"><div class="stat">${nodes.filter((n) => n.is_public).length}</div><div class="stat-label">Node publik (menghasilkan poin)</div></div>
+      <div class="card"><div class="stat lv-${worst}">${nodes.length ? LEVELS[worst] : '–'}</div><div class="stat-label">Status tertinggi node saya</div></div>
+      <div class="card"><div class="stat">⭐ ${pts.points}</div><div class="stat-label">Poin Agnitra</div></div>`;
+    return nodes;
+  }
+
+  // ---------- Node ----------
+  async function renderNodes() {
+    const nodes = await renderSummary();
+    const el = document.getElementById('tab-nodes');
+    el.innerHTML = `<div class="grid grid-2">${nodes.map((n) => `
+      <div class="card node-card" data-id="${n.id}">
+        <div class="top"><div><strong>${esc(n.name)}</strong><div class="small muted mono">${n.id} · ${n.online ? '🟢 online' : '⚪ offline'} · ${ago(n.ts)}</div></div>${levelBadge(n.risk_level)}</div>
+        ${n.lat === 0 && n.lng === 0 ? '<div class="small" style="color:var(--ember-2)">Node belum dipasang. Atur lokasinya agar muncul di peta.</div>' : ''}
+        <div class="kv">
+          <div>−100 cm<b>${n.t_100 ?? '–'}°</b></div><div>−60 cm<b>${n.t_60 ?? '–'}°</b></div>
+          <div>CO<b>${n.co_ppm ?? '–'}</b></div><div>Lembap<b>${n.soil_moisture ?? '–'}%</b></div>
+        </div>
+        <div class="small muted">${esc(n.explanation || 'Belum ada data.')}</div>
+        <div class="actions">
+          <label class="switch" title="Publik/privat"><input type="checkbox" class="pub" ${n.is_public ? 'checked' : ''}><span></span></label>
+          <span class="small">${n.is_public ? '🌐 Publik (+poin harian)' : '🔒 Privat'}</span>
+          <span style="flex:1"></span>
+          <button class="btn btn-sm hist">📈 Riwayat</button>
+          <button class="btn btn-sm edit">✎ Atur</button>
+          <button class="btn btn-sm key">🔑 Kunci baru</button>
+        </div>
+      </div>`).join('')}
+      <div class="card">
+        <h3>Tambah node</h3>
+        <p class="small muted">Masukkan ID node dan kode klaim yang tertera pada label perangkat.</p>
+        <form id="claim"><div class="row"><div><label>ID node</label><input name="node_id" placeholder="AGN-0021" required></div>
+        <div><label>Kode klaim</label><input name="claim_code" placeholder="CLM022" required></div></div>
+        <button class="btn btn-primary" style="margin-top:12px">Klaim node</button></form>
+        <p class="small muted" style="margin-top:14px">Belum punya node? <a href="/pricing#beli">Beli node atau langganan software dan dapat node →</a></p>
+      </div></div>`;
+
+    el.querySelectorAll('.node-card').forEach((card) => {
+      const id = card.dataset.id;
+      const n = nodes.find((x) => x.id === id);
+      card.querySelector('.pub').onchange = async (e) => {
+        await api('/my/nodes/' + id, { method: 'PATCH', body: { is_public: e.target.checked } });
+        toast(e.target.checked ? 'Node kini publik. Anda mendapat poin setiap hari node online.' : 'Node kini privat. Data hanya terlihat oleh Anda; status Siaga/Awas tetap menaikkan status sektor demi keselamatan.', 'ok');
+        renderNodes();
+      };
+      card.querySelector('.key').onclick = async () => {
+        if (!confirm('Buat kunci API baru? Kunci lama langsung tidak berlaku.')) return;
+        const r = await api(`/my/nodes/${id}/rotate-key`, { method: 'POST' });
+        showKey('Kunci API baru ' + id, r.api_key);
+      };
+      card.querySelector('.edit').onclick = () => {
+        const m = modal(`<h3>Atur ${id}</h3><div class="field"><label>Nama</label><input id="e-name" value="${esc(n.name)}"></div>
+          <div class="row"><div><label>Lintang</label><input id="e-lat" type="number" step="any" value="${n.lat}"></div><div><label>Bujur</label><input id="e-lng" type="number" step="any" value="${n.lng}"></div></div>
+          <button class="btn btn-sm" id="e-gps" style="margin-top:10px">◎ Pakai lokasi saya</button>
+          <button class="btn btn-primary btn-block" id="e-save" style="margin-top:14px">Simpan</button>`);
+        m.el.querySelector('#e-gps').onclick = () => navigator.geolocation?.getCurrentPosition((p) => { m.el.querySelector('#e-lat').value = p.coords.latitude.toFixed(6); m.el.querySelector('#e-lng').value = p.coords.longitude.toFixed(6); }, () => toast('Lokasi tidak tersedia.', 'err'));
+        m.el.querySelector('#e-save').onclick = async () => {
+          try {
+            await api('/my/nodes/' + id, { method: 'PATCH', body: { name: m.el.querySelector('#e-name').value, lat: m.el.querySelector('#e-lat').value, lng: m.el.querySelector('#e-lng').value } });
+            toast('Node diperbarui.', 'ok'); m.close(); renderNodes();
+          } catch (e) { toast(e.message, 'err'); }
+        };
+      };
+      card.querySelector('.hist').onclick = async () => {
+        const m = modal(`<h3>${esc(n.name)} · riwayat</h3><div class="row" style="margin-bottom:10px">
+          <div><label>Dari</label><input type="date" id="h-from"></div><div><label>Sampai</label><input type="date" id="h-to"></div>
+          <div><label>Agregasi</label><select id="h-b"><option value="hour">Per jam</option><option value="day">Per hari</option><option value="raw">Mentah</option></select></div>
+          <a class="btn btn-sm" id="h-csv">⬇ CSV</a></div><div class="chart-box"><canvas></canvas></div>`);
+        m.el.style.width = 'min(900px, 100%)';
+        const f = m.el.querySelector('#h-from'), t = m.el.querySelector('#h-to'), b = m.el.querySelector('#h-b');
+        f.value = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+        t.value = new Date().toISOString().slice(0, 10);
+        let chart;
+        const draw = async () => {
+          const q = `from=${new Date(f.value).toISOString()}&to=${new Date(new Date(t.value).getTime() + 864e5 - 1).toISOString()}&bucket=${b.value}`;
+          const d = await api(`/nodes/${id}/history?${q}`);
+          chart?.destroy(); chart = historyChart(m.el.querySelector('canvas'), d.rows);
+          m.el.querySelector('#h-csv').href = `/api/nodes/${id}/history?${q}&format=csv`;
+        };
+        [f, t, b].forEach((x) => x.onchange = draw);
+        draw();
+      };
+    });
+    document.getElementById('claim').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const r = await api('/my/nodes/claim', { body: Object.fromEntries(new FormData(e.target)) });
+        showKey(`Node ${r.node_id} berhasil diklaim`, r.api_key);
+        renderNodes();
+      } catch (err) { toast(err.message, 'err'); }
+    };
+  }
+
+  // ---------- Sektor dipantau ----------
+  async function renderWatch() {
+    const sectors = await api('/map/sectors');
+    const me = (await api('/me')).user;
+    const rows = me.watch_cells.map((c) => sectors.find((s) => s.cell === c) || { cell: c, level: 0, public_nodes: 0 });
+    document.getElementById('tab-watch').innerHTML = `<p class="muted">Pantau hingga <b>${me.perks.watchCells}</b> sektor dengan paket ${esc(me.plan_name)}. Tambahkan dari <a href="/map">peta</a> dengan tombol ☆ Pantau.</p>
+      <div class="table-wrap"><table><thead><tr><th>Sektor H3</th><th>Status</th><th>Node publik</th><th>Update</th><th></th></tr></thead><tbody>
+      ${rows.map((s) => `<tr><td class="mono">${s.cell}</td><td>${levelBadge(s.level)}</td><td>${s.public_nodes}</td><td>${ago(s.last_ts)}</td><td><button class="btn btn-sm" data-cell="${s.cell}">Hapus</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Belum ada sektor dipantau.</td></tr>'}
+      </tbody></table></div>`;
+    document.querySelectorAll('#tab-watch [data-cell]').forEach((b) => b.onclick = async () => { await api('/watch', { body: { cell: b.dataset.cell } }); renderWatch(); });
+  }
+
+  // ---------- Perangkat pemukiman ----------
+  async function renderGateways() {
+    const gws = await api('/my/gateways');
+    const el = document.getElementById('tab-gateways');
+    el.innerHTML = `<p class="muted" style="max-width:760px">Perangkat penerima dipasang di pemukiman terdekat (balai desa, sekolah, pos ronda). Perangkat menanyakan status ke server setiap menit dan menyalakan sirene/LED sesuai status tertinggi di cincin sektor sekitarnya.</p>
+      <div class="grid grid-2">${gws.map((g) => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${esc(g.name)}</strong>${levelBadge(g.warning.level)}</div>
+        <div class="small muted mono">${g.id} · radius ${g.radius_k} cincin · terakhir terhubung ${ago(g.last_seen)}</div>
+        <p class="small" style="margin:8px 0 0">${esc(g.warning.action)}</p>
+        <p class="small muted" style="margin:6px 0 0">${g.warning.sectors_watched} sektor dipantau · ${g.warning.sectors_affected.length} sektor tidak normal</p></div>`).join('')}
+        <div class="card"><h3>Daftarkan perangkat</h3>
+          <form id="gw"><div class="field"><label>Nama lokasi</label><input name="name" placeholder="Sirene Balai Desa" required></div>
+          <div class="row"><div><label>Lintang</label><input name="lat" type="number" step="any" required></div><div><label>Bujur</label><input name="lng" type="number" step="any" required></div>
+          <div><label>Radius (cincin sektor)</label><select name="radius_k"><option>1</option><option selected>2</option><option>3</option></select></div></div>
+          <button class="btn btn-primary" style="margin-top:12px">Daftarkan</button></form>
+          <p class="small muted" style="margin-top:10px">Tersedia untuk Mitra Node dan Instansi. Contoh firmware ada di <span class="mono">firmware/agnitra_gateway</span>.</p></div></div>`;
+    document.getElementById('gw').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const r = await api('/my/gateways', { body: Object.fromEntries(new FormData(e.target)) });
+        showKey(`Perangkat ${r.id} terdaftar`, r.api_key, `<p class="small muted" style="margin-top:10px">Perangkat membaca daftar sektornya dan /status.json dari Realtime Database (publik, tanpa kunci). Lihat firmware/agnitra_gateway.</p>`);
+        renderGateways();
+      } catch (err) { toast(err.message, 'err'); }
+    };
+  }
+
+  // ---------- Poin ----------
+  async function renderPoints() {
+    const p = await api('/my/points');
+    const el = document.getElementById('tab-points');
+    el.innerHTML = `<div class="grid grid-2">
+      <div class="card"><h3>Tukar poin</h3><p class="muted small">Saldo: <b>⭐ ${p.points}</b></p>
+        ${config.points.redeem.map((r) => `<div class="node-row"><span>${esc(r.label)}</span><button class="btn btn-sm" data-key="${r.key}" ${p.points < r.cost ? 'disabled' : ''}>${r.cost} poin</button></div>`).join('')}
+        <h4 style="margin-top:20px">Cara mendapat poin</h4>
+        ${config.points.earn.map((e) => `<div class="small" style="margin-bottom:4px">+${e.points} · ${esc(e.label)}</div>`).join('')}</div>
+      <div class="card"><h3>Riwayat poin</h3>
+        ${p.ledger.map((l) => `<div class="node-row small"><span>${esc(l.reason)}<br><span class="muted">${fmtTime(l.ts)}</span></span><b style="color:${l.delta > 0 ? 'var(--lv0)' : 'var(--lv3)'}">${l.delta > 0 ? '+' : ''}${l.delta}</b></div>`).join('') || '<div class="empty">Belum ada.</div>'}</div></div>`;
+    el.querySelectorAll('[data-key]').forEach((b) => b.onclick = async () => {
+      try { const r = await api('/my/points/redeem', { body: { key: b.dataset.key } }); toast(r.message, 'ok'); setTimeout(() => location.reload(), 900); } catch (e) { toast(e.message, 'err'); }
+    });
+  }
+
+  renderNodes();
+</script>
+</body>
+</html>

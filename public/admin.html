@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Admin · Agnitra</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .node-picker { max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--bg-2); display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px; }
+    .node-picker label { display: flex; gap: 8px; align-items: center; color: var(--text); font-weight: 400; margin: 0; font-size: .85rem; cursor: pointer; }
+    .node-picker input { width: auto; }
+    td select, td input { padding: 5px 8px; font-size: .85rem; }
+    .bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
+    .bars div { flex: 1; border-radius: 3px 3px 0 0; min-height: 2px; }
+  </style>
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <div class="page-head"><h2>Panel super admin</h2><p class="muted">Akses ke semua node (publik & privat), pengguna, data historis, dan transaksi.</p></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="overview" class="active">Ringkasan</button>
+    <button data-tab="history">Data historis</button>
+    <button data-tab="nodes">Node</button>
+    <button data-tab="users">Pengguna</button>
+    <button data-tab="alerts">Peringatan</button>
+    <button data-tab="reports">Laporan warga</button>
+    <button data-tab="payments">Transaksi</button>
+    <button data-tab="redeems">Tukar poin</button>
+    <button data-tab="ads">Iklan</button>
+  </div>
+  <section id="view"></section>
+  <div style="height:80px"></div>
+</main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script type="module">
+  import { initPage, api, levelBadge, esc, ago, rupiah, toast, modal, fmtTime, LEVELS, LEVEL_COLORS } from '/assets/js/common.js';
+  import { historyChart } from '/assets/js/charts.js';
+  const { config } = await initPage({ requireAuth: true, roles: ['superadmin'] });
+  const view = document.getElementById('view');
+  const day = (d) => d.toISOString().slice(0, 10);
+  let chart;
+
+  const views = {
+    async overview() {
+      const o = await api('/admin/overview');
+      const maxC = Math.max(1, ...o.readings_per_day.map((d) => d.c));
+      view.innerHTML = `<div class="grid grid-4">
+        <div class="card"><div class="stat">${o.users}</div><div class="stat-label">Pengguna · ${o.users_by_role.map((r) => `${r.role} ${r.c}`).join(' · ')}</div></div>
+        <div class="card"><div class="stat">${o.nodes_online}/${o.nodes}</div><div class="stat-label">Node online · ${o.nodes_public} publik</div></div>
+        <div class="card"><div class="stat">${o.readings.toLocaleString('id-ID')}</div><div class="stat-label">Bacaan sejak ${fmtTime(o.first_reading)} · DB ${o.db_mb} MB</div></div>
+        <div class="card"><div class="stat lv-3">${o.open_alerts}</div><div class="stat-label">Node Siaga/Awas · ${o.pending_reports} laporan menunggu</div></div>
+      </div>
+      <div class="card" style="margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="muted small" style="flex:1">Tanpa server, poin harian node publik dihitung dari panel ini (sekali per hari, aman diklik berulang).</span><button class="btn btn-sm" id="accrue">⭐ Hitung poin harian</button></div>
+      <div class="grid grid-2" style="margin-top:18px">
+        <div class="card"><h3>Sektor per status</h3>${o.sectors_by_level.map((c, i) => `<div class="node-row">${levelBadge(i)}<b>${c}</b></div>`).join('')}</div>
+        <div class="card"><h3>Pendapatan & donasi</h3>${o.revenue.map((r) => `<div class="node-row"><span>${r.kind} (${r.c})</span><b>${rupiah(r.s)}</b></div>`).join('') || '<div class="muted">Belum ada.</div>'}
+          <h4 style="margin-top:16px">Pengguna per paket</h4>${o.users_by_plan.map((p) => `<div class="node-row"><span>${config.plans[p.plan]?.name || p.plan}</span><b>${p.c}</b></div>`).join('')}</div>
+      </div>
+      <div class="card" style="margin-top:18px"><h3>Volume data 30 hari (warna = status tertinggi hari itu)</h3>
+        <div class="bars">${o.readings_per_day.map((d) => `<div title="${d.d}: ${d.c} bacaan" style="height:${(d.c / maxC) * 100}%;background:${LEVEL_COLORS[d.max_level]}"></div>`).join('')}</div></div>`;
+      view.querySelector('#accrue').onclick = async () => { const r = await api('/admin/accrue-points', { method: 'POST' }); toast(`${r.credited} node publik mendapat poin hari ini.`, 'ok'); };
+    },
+
+    async history() {
+      const nodes = await api('/admin/nodes');
+      view.innerHTML = `<div class="card">
+        <p class="muted small" style="margin-top:0">Akses semua data historis yang pernah masuk, untuk node publik maupun privat. Pilih node, rentang tanggal, dan agregasi.</p>
+        <div class="row" style="margin-bottom:12px">
+          <div><label>Dari</label><input type="date" id="from" value="${day(new Date(Date.now() - 7 * 864e5))}"></div>
+          <div><label>Sampai</label><input type="date" id="to" value="${day(new Date())}"></div>
+          <div><label>Agregasi</label><select id="bucket"><option value="hour">Per jam</option><option value="day">Per hari</option><option value="raw">Data mentah</option></select></div>
+          <div><label>Filter</label><input id="q" placeholder="Cari node…"></div>
+        </div>
+        <div class="node-picker" id="picker">${nodes.map((n) => `<label data-s="${esc((n.id + ' ' + n.name).toLowerCase())}"><input type="checkbox" value="${n.id}"> ${n.id} · ${esc(n.name)} ${n.is_public ? '' : '🔒'}</label>`).join('')}</div>
+        <div class="row" style="margin-top:12px"><button class="btn btn-primary" id="run" style="flex:0">Tampilkan</button><a class="btn" id="csv" style="flex:0">⬇ Ekspor CSV</a><span class="small muted" id="count"></span></div>
+      </div>
+      <div class="card" style="margin-top:18px"><div class="chart-box" style="height:360px"><canvas id="chart"></canvas></div></div>
+      <div class="table-wrap" style="margin-top:18px;max-height:420px;overflow:auto"><table id="tbl"></table></div>`;
+      const sel = () => [...view.querySelectorAll('#picker input:checked')].map((i) => i.value);
+      const params = () => `nodes=${sel().join(',')}&from=${view.querySelector('#from').value}&to=${view.querySelector('#to').value}&bucket=${view.querySelector('#bucket').value}`;
+      view.querySelector('#q').oninput = (e) => view.querySelectorAll('#picker label').forEach((l) => l.classList.toggle('hidden', !l.dataset.s.includes(e.target.value.toLowerCase())));
+      const sync = () => { view.querySelector('#csv').href = '/api/admin/export.csv?' + params(); };
+      view.addEventListener('change', sync); sync();
+      view.querySelector('#run').onclick = async () => {
+        if (!sel().length) return toast('Pilih minimal satu node.', 'err');
+        try {
+          const d = await api('/admin/history?' + params());
+          view.querySelector('#count').textContent = `${d.rows.length.toLocaleString('id-ID')} baris`;
+          chart?.destroy();
+          chart = historyChart(view.querySelector('#chart'), d.rows.filter((r) => r.node_id === sel()[0]), { title: `Grafik: ${sel()[0]} (tabel memuat semua node terpilih)` });
+          const cols = ['node_id', 'ts', 't_surface', 't_30', 't_60', 't_100', 'soil_moisture', 'water_table', 'co_ppm', 'ch4_ppm', 'risk_score', 'risk_level'];
+          view.querySelector('#tbl').innerHTML = `<thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${d.rows.slice(0, 1000).map((r) => `<tr>${cols.map((c) => `<td>${c === 'ts' ? fmtTime(r.ts) : c === 'risk_level' ? levelBadge(r[c]) : r[c] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        } catch (e) { toast(e.message, 'err'); }
+      };
+    },
+
+    async nodes() {
+      const nodes = await api('/admin/nodes');
+      view.innerHTML = `<div style="margin-bottom:12px"><button class="btn btn-primary" id="add">+ Daftarkan node</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nama</th><th>Pemilik</th><th>Akses</th><th>Status</th><th>Sektor</th><th>Bacaan</th><th>Terakhir</th><th></th></tr></thead><tbody>
+        ${nodes.map((n) => `<tr><td class="mono">${n.id}</td><td>${esc(n.name)}</td><td class="small">${esc(n.owner_email || '— (belum diklaim)')}</td><td>${n.is_public ? '🌐 publik' : '🔒 privat'}</td>
+          <td>${levelBadge(n.risk_level)}</td><td class="mono small">${n.h3_sector.slice(0, 9)}…</td><td>${Number(n.readings).toLocaleString('id-ID')}</td><td class="small">${n.online ? '🟢' : '⚪'} ${ago(n.ts)}</td>
+          <td><button class="btn btn-sm" data-del="${n.id}">Hapus</button></td></tr>`).join('')}</tbody></table></div>`;
+      view.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
+        if (!confirm(`Hapus ${b.dataset.del} beserta seluruh datanya? Tindakan ini permanen.`)) return;
+        await api('/admin/nodes/' + b.dataset.del, { method: 'DELETE' }); toast('Node dihapus.', 'ok'); views.nodes();
+      });
+      view.querySelector('#add').onclick = () => {
+        const m = modal(`<h3>Daftarkan node</h3><form id="f">
+          <div class="field"><label>ID (opsional)</label><input name="id" placeholder="AGN-0100"></div>
+          <div class="field"><label>Nama</label><input name="name" required></div>
+          <div class="row"><div><label>Lintang</label><input name="lat" type="number" step="any" required></div><div><label>Bujur</label><input name="lng" type="number" step="any" required></div></div>
+          <div class="field" style="margin-top:12px"><label>Email pemilik (kosongkan untuk membuat kode klaim)</label><input name="owner_email" type="email"></div>
+          <button class="btn btn-primary btn-block">Simpan</button></form>`);
+        m.el.querySelector('#f').onsubmit = async (e) => {
+          e.preventDefault();
+          const body = Object.fromEntries(new FormData(e.target)); if (!body.owner_email) delete body.owner_email;
+          try {
+            const r = await api('/admin/nodes', { body });
+            m.el.innerHTML = `<h3>Node ${r.id} terdaftar</h3><p class="small muted">Sektor ${r.h3_sector}</p><label>Kredensial perangkat: email / kata sandi (tampil sekali)</label><div class="mono card" style="word-break:break-all">${r.api_key}</div>
+              ${r.claim_code ? `<label style="margin-top:12px">Kode klaim</label><div class="mono card">${r.claim_code}</div>` : ''}`;
+            views.nodes();
+          } catch (err) { toast(err.message, 'err'); }
+        };
+      };
+    },
+
+    async users() {
+      const users = await api('/admin/users');
+      const opt = (list, v) => list.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('');
+      const roles = [['public', 'Masyarakat'], ['owner', 'Pemilik node'], ['superadmin', 'Super admin']];
+      const plans = Object.entries(config.plans).map(([k, p]) => [k, p.name]);
+      view.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Pengguna</th><th>Peran</th><th>Paket</th><th>Berlaku sampai</th><th>Poin</th><th>Node</th><th></th></tr></thead><tbody>
+        ${users.map((u) => `<tr data-id="${u.id}"><td><strong>${esc(u.name)}</strong><div class="small muted">${esc(u.email)}</div></td>
+          <td><select class="role">${opt(roles, u.role)}</select></td><td><select class="plan">${opt(plans, u.plan)}</select></td>
+          <td><input type="date" class="until" value="${u.plan_until ? u.plan_until.slice(0, 10) : ''}"></td><td>${u.points}</td><td>${u.nodes}</td>
+          <td><button class="btn btn-sm save">Simpan</button></td></tr>`).join('')}</tbody></table></div>`;
+      view.querySelectorAll('.save').forEach((b) => b.onclick = async () => {
+        const tr = b.closest('tr');
+        const until = tr.querySelector('.until').value;
+        try {
+          await api('/admin/users/' + tr.dataset.id, { method: 'PATCH', body: { role: tr.querySelector('.role').value, plan: tr.querySelector('.plan').value, plan_until: until ? new Date(until).toISOString() : null } });
+          toast('Pengguna diperbarui.', 'ok');
+        } catch (e) { toast(e.message, 'err'); }
+      });
+    },
+
+    async alerts() {
+      view.innerHTML = `<div class="row" style="margin-bottom:12px"><div><label>Dari</label><input type="date" id="from" value="${day(new Date(Date.now() - 30 * 864e5))}"></div>
+        <div><label>Sampai</label><input type="date" id="to" value="${day(new Date())}"></div><div><label>Level minimum</label><select id="lv">${LEVELS.map((l, i) => `<option value="${i}" ${i === 2 ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div><div id="list"></div>`;
+      const load = async () => {
+        const rows = await api(`/admin/alerts?from=${view.querySelector('#from').value}&to=${view.querySelector('#to').value}&min_level=${view.querySelector('#lv').value}`);
+        view.querySelector('#list').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Level</th><th>Node</th><th>Pesan</th><th>Selesai</th></tr></thead><tbody>
+          ${rows.map((a) => `<tr><td class="small">${fmtTime(a.ts)}</td><td>${levelBadge(a.level)}</td><td class="mono small">${a.node_id}</td><td class="small">${esc(a.message)}</td><td class="small">${a.resolved_at ? fmtTime(a.resolved_at) : '<b class="lv-3">aktif</b>'}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Tidak ada.</td></tr>'}</tbody></table></div>`;
+      };
+      view.querySelectorAll('input,select').forEach((x) => x.onchange = load); load();
+    },
+
+    async reports() {
+      const rows = await api('/admin/reports');
+      view.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Pelapor</th><th>Jenis</th><th>Keterangan</th><th>Lokasi</th><th>Status</th><th></th></tr></thead><tbody>
+        ${rows.map((r) => `<tr><td class="small">${fmtTime(r.ts)}</td><td class="small">${esc(r.email || '-')}</td><td>${esc(r.kind)}</td><td class="small">${esc(r.note || '')}</td>
+          <td class="small mono"><a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=15/${r.lat}/${r.lng}" target="_blank" rel="noopener">${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}</a></td><td>${r.status}</td>
+          <td>${r.status === 'pending' ? `<button class="btn btn-sm" data-id="${r.id}" data-s="verified">✔ Verifikasi (+25)</button> <button class="btn btn-sm" data-id="${r.id}" data-s="rejected">✖</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Belum ada laporan.</td></tr>'}</tbody></table></div>`;
+      view.querySelectorAll('[data-id]').forEach((b) => b.onclick = async () => { await api('/admin/reports/' + b.dataset.id, { method: 'PATCH', body: { status: b.dataset.s } }); views.reports(); });
+    },
+
+    async payments() {
+      const rows = await api('/admin/payments');
+      view.innerHTML = `<div class="table-wrap"><table><thead><tr><th>#</th><th>Waktu</th><th>Jenis</th><th>Paket</th><th>Pengguna / donatur</th><th>Jumlah</th><th>Status</th><th></th></tr></thead><tbody>
+        ${rows.map((p) => `<tr><td class="mono small">${String(p.id).slice(-6)}</td><td class="small">${fmtTime(p.ts)}</td><td>${p.kind}</td><td>${p.plan || ''}</td><td class="small">${esc(p.email || p.donor_name || 'Anonim')}${p.message ? `<br><span class="muted">“${esc(p.message)}”</span>` : ''}</td><td>${rupiah(p.amount)}</td><td>${p.status}</td>
+          <td>${p.status === 'pending' ? `<button class="btn btn-sm" data-pay="${p.id}">✔ Konfirmasi</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+      view.querySelectorAll('[data-pay]').forEach((b) => b.onclick = async () => {
+        try { const r = await api(`/admin/payments/${b.dataset.pay}/confirm`, { method: 'POST' }); toast(r.node_id ? `Lunas. Node ${r.node_id} dibuat untuk pembeli.` : 'Pembayaran dikonfirmasi.', 'ok'); views.payments(); } catch (e) { toast(e.message, 'err'); }
+      });
+    },
+
+    async redeems() {
+      const rows = await api('/admin/redeems');
+      view.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Hadiah</th><th>Poin</th><th>Status</th><th></th></tr></thead><tbody>
+        ${rows.map((r) => `<tr><td class="small">${fmtTime(r.ts)}</td><td class="small">${esc(r.email || '')}</td><td>${esc(r.label)}</td><td>${r.cost}</td><td>${r.status}</td>
+          <td>${r.status === 'pending' ? `<button class="btn btn-sm" data-r="${r.id}" data-a="approve">✔ Setujui</button> <button class="btn btn-sm" data-r="${r.id}" data-a="reject">✖</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Belum ada permintaan.</td></tr>'}</tbody></table></div>`;
+      view.querySelectorAll('[data-r]').forEach((b) => b.onclick = async () => {
+        try { await api(`/admin/redeems/${b.dataset.r}/${b.dataset.a}`, { method: 'POST' }); views.redeems(); } catch (e) { toast(e.message, 'err'); }
+      });
+    },
+
+    async ads() {
+      const ads = await api('/admin/ads');
+      view.innerHTML = `<p class="muted">Iklan tampil sebagai pop-up dan kartu untuk pengguna paket Publik. Pelanggan berbayar tidak melihat iklan.</p>
+        <div class="grid grid-2"><div class="card"><h3>Iklan baru</h3><form id="f"><div class="field"><label>Judul</label><input name="title" required></div>
+        <div class="field"><label>Isi</label><textarea name="body" rows="3" required></textarea></div><div class="row"><div><label>Tombol</label><input name="cta" value="Lihat"></div><div><label>URL</label><input name="url" required placeholder="https://…"></div></div>
+        <button class="btn btn-primary" style="margin-top:12px">Tambah</button></form></div>
+        <div>${ads.map((a) => `<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${esc(a.title)}</strong>
+          <label class="switch"><input type="checkbox" data-id="${a.id}" ${a.active ? 'checked' : ''}><span></span></label></div><p class="small muted" style="margin:4px 0">${esc(a.body)}</p>
+          <span class="small mono">${esc(a.url)}</span> <button class="btn btn-sm" data-del="${a.id}" style="float:right">Hapus</button></div>`).join('')}</div></div>`;
+      view.querySelector('#f').onsubmit = async (e) => { e.preventDefault(); await api('/admin/ads', { body: Object.fromEntries(new FormData(e.target)) }); views.ads(); };
+      view.querySelectorAll('[data-id]').forEach((c) => c.onchange = () => api('/admin/ads/' + c.dataset.id, { method: 'PATCH', body: { active: c.checked } }));
+      view.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => { await api('/admin/ads/' + b.dataset.del, { method: 'DELETE' }); views.ads(); });
+    },
+  };
+
+  const tabs = document.querySelectorAll('#tabs button');
+  tabs.forEach((b) => b.onclick = () => { tabs.forEach((x) => x.classList.toggle('active', x === b)); chart?.destroy(); chart = null; views[b.dataset.tab]().catch((e) => toast(e.message, 'err')); });
+  views.overview();
+</script>
+</body>
+</html>

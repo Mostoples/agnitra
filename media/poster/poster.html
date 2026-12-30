@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agnitra poster A1</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* A1 portrait 594 x 841 mm = 2245 x 3179 px @96 dpi */
+  @page { size: 594mm 841mm; margin: 0; }
+  :root { --bg: #070605; --ink: #f4eee8; --mute: #b5a89c; --dim: #7f7166; --line: rgba(244,238,232,.12);
+          --ember: #ff6a2b; --e1: #ffd27a; --e2: #ff8a3d; --e3: #e8401c;
+          --ok: #2f9e6b; --w: #e6b422; --s: #f07a1a; --a: #d62f2f; --card: #13100d; --light: #f7f3ee; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2245px; height: 3179px; background: var(--bg); color: var(--ink); font: 400 30px/1.45 Inter, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; width: 2245px; height: 3179px; overflow: hidden; }
+  .mono { font-family: 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; }
+  .ember { background: linear-gradient(90deg, var(--e1), var(--e2) 45%, var(--e3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* ---------- hero */
+  .hero { position: relative; height: 640px; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .hero::after { content: ''; position: absolute; inset: 0; background:
+      linear-gradient(0deg, var(--bg) 0%, rgba(7,6,5,.55) 30%, rgba(7,6,5,0) 60%),
+      linear-gradient(180deg, rgba(7,6,5,.75) 0%, rgba(7,6,5,0) 22%),
+      linear-gradient(90deg, rgba(7,6,5,.9) 0%, rgba(7,6,5,.5) 45%, rgba(7,6,5,0) 75%); }
+  .hero-in { position: absolute; left: 110px; right: 110px; top: 80px; bottom: 30px; z-index: 1; display: flex; flex-direction: column; }
+  .topline { display: flex; justify-content: space-between; align-items: center; font-size: 30px; color: var(--e2); }
+  .brand { display: flex; align-items: center; gap: 36px; margin-top: 34px; }
+  .brand svg { width: 170px; height: 170px; }
+  .brand h1 { font: 700 220px/0.9 'Space Grotesk', sans-serif; letter-spacing: -.04em; }
+  .sub { font: 600 62px/1.1 'Space Grotesk', sans-serif; letter-spacing: -.02em; margin-top: 22px; max-width: 1500px; }
+  .meaning { font-size: 32px; color: var(--mute); margin-top: 16px; }
+  .authors { margin-top: auto; padding-top: 18px; font-size: 30px; color: var(--mute); }
+  .authors b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- sections */
+  .body { padding: 70px 110px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: start; }
+  .col > section + section { margin-top: 56px; }
+  .row { display: grid; gap: 70px; margin-top: 80px; }
+  .sec-k { font-size: 28px; color: var(--e2); margin-bottom: 18px; }
+  h2 { font: 700 54px/1.08 'Space Grotesk', sans-serif; letter-spacing: -.02em; margin-bottom: 22px; }
+  p { color: #dcd2c8; }
+  p + p { margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 50px; }
+  .light { background: var(--light); border-radius: 24px; overflow: hidden; }
+  .light img { display: block; width: 100%; }
+  .cap { font-size: 23px; color: var(--dim); margin-top: 16px; line-height: 1.4; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 30px; }
+  .stat { border-top: 4px solid var(--ember); padding-top: 20px; }
+  .stat b { display: block; font: 700 52px/1 'Space Grotesk', sans-serif; letter-spacing: -.02em; }
+  .stat span { font-size: 25px; color: var(--mute); }
+
+  ul.sens { list-style: none; margin-top: 10px; }
+  ul.sens li { display: grid; grid-template-columns: 64px 1fr; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  ul.sens li i { font-style: normal; color: var(--e2); font: 500 30px 'JetBrains Mono', monospace; padding-top: 4px; }
+  ul.sens li small { display: block; font-size: 25px; color: var(--dim); }
+
+  .weights { margin-top: 34px; }
+  .wrow { display: grid; grid-template-columns: 300px 1fr 80px; align-items: center; gap: 20px; font-size: 27px; margin: 5px 0; }
+  .wbar { height: 22px; border-radius: 11px; background: rgba(244,238,232,.08); overflow: hidden; }
+  .wbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--e1), var(--e3)); border-radius: 11px; }
+  .wrow em { font-style: normal; font-family: 'JetBrains Mono', monospace; color: var(--mute); text-align: right; }
+  .scale { display: grid; grid-template-columns: 22fr 23fr 25fr 30fr; gap: 8px; margin-top: 36px; }
+  .scale div { border-radius: 10px; padding: 14px 18px; font: 600 30px Inter, sans-serif; color: #fff; }
+  .scale div small { display: block; font: 500 24px 'JetBrains Mono', monospace; opacity: .85; }
+
+  .big3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 10px 0 30px; }
+  .big3 div { border-radius: 18px; padding: 16px 22px; background: rgba(244,238,232,.04); border: 1px solid var(--line); }
+  .big3 b { display: block; font: 700 66px/1 'Space Grotesk', sans-serif; letter-spacing: -.03em; }
+  .big3 span { font: 600 30px Inter, sans-serif; }
+  .note { font-size: 25px; color: var(--dim); border-left: 4px solid var(--w); padding-left: 22px; margin-top: 26px; }
+
+  table.tiers { width: 100%; border-collapse: collapse; font-size: 27px; }
+  table.tiers td { padding: 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.tiers td:first-child { font-weight: 600; width: 52%; }
+  table.tiers td:nth-child(2) { font-family: 'JetBrains Mono', monospace; color: var(--e1); font-size: 24px; }
+  table.tiers td:last-child { color: var(--mute); }
+
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 50px; padding: 0 120px; background: #0d0a08; }
+  .foot img { width: 150px; height: 150px; border-radius: 12px; border: 10px solid var(--light); }
+  .foot .url { font: 700 60px 'Space Grotesk', sans-serif; }
+  .foot .tag { font: 700 60px 'Space Grotesk', sans-serif; margin-left: auto; text-align: right; }
+  .foot .tag small { display: block; font: 500 26px 'JetBrains Mono', monospace; letter-spacing: .12em; color: var(--dim); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <img src="img/landscape.jpg" alt="">
+    <div class="hero-in">
+      <div class="topline mono"><span>AISEEF 2026 · Innovation Science</span></div>
+      <div class="brand">
+        <svg viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e8401c"/></linearGradient></defs><polygon points="16,1 29,8.5 29,23.5 16,31 3,23.5 3,8.5" fill="#0f0c0a" stroke="url(#g)" stroke-width="1.6"/><path d="M16 7c1 4 5 6 5 10.5a5 5 0 0 1-10 0c0-2.4 1.6-4 2.4-5.6 0 2.4.8 3.2 2.4 3.2-.8-2.4-.8-5 .2-8.1z" fill="url(#g)"/></svg>
+        <h1>AGNITRA</h1>
+      </div>
+      <div class="sub">A sector-based early warning system for <span class="ember">underground peat fires</span></div>
+      <div class="meaning"><i>Agni</i> (fire) + <i>Netra</i> (eye): the eye that watches the fire.</div>
+      <div class="authors"><b>[Author 1] · [Author 2] · [Author 3]</b> &nbsp;—&nbsp; Supervisor: [Name] &nbsp;·&nbsp; [School / Institution]</div>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="col" id="colL">
+      <section>
+        <div class="sec-k mono">01 · The problem</div>
+        <h2>The most dangerous peat fires burn where no one can see them</h2>
+        <p>Peat fires smoulder up to a metre underground, at 200–600 °C, spreading below the surface and releasing dense haze. A satellite hotspot appears only once heat reaches the surface — by then the fire has already taken hold.</p>
+        <div class="stats">
+          <div class="stat"><b>≤ 1 m</b><span>smouldering depth</span></div>
+          <div class="stat"><b>200–600 °C</b><span>inside burning peat</span></div>
+          <div class="stat"><b>Surface</b><span>all a satellite can see</span></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-k mono">02 · The node</div>
+        <h2>Measures heat <span class="ember">below</span> the surface</h2>
+        <div style="display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:start">
+          <div><div class="light"><img src="img/node_hero.jpg" alt="Agnitra node render"></div>
+            <div class="cap">Node G1, 3D design render (soil cut-away).</div></div>
+          <ul class="sens" style="margin-top:0">
+            <li><i>01</i><div>Peat temperature, 4 depths<small>0 · −30 · −60 · −100 cm</small></div></li>
+            <li><i>02</i><div>Peat moisture<small>capacitive, −30 cm</small></div></li>
+            <li><i>03</i><div>Air temperature &amp; humidity<small>louvered shield · CO / CH₄ optional</small></div></li>
+            <li><i>04</i><div>Solar &amp; radio<small>20 W · LiFePO₄ · LoRa / 4G</small></div></li>
+          </ul>
+        </div>
+        <div class="weights">
+          <div class="mono" style="font-size:24px;color:var(--mute);margin-bottom:10px">Risk score 0–100 · prototype weights</div>
+          <div class="wrow">Deep-layer heat<div class="wbar"><i style="width:100%"></i></div><em>0.34</em></div>
+          <div class="wrow">Carbon monoxide<div class="wbar"><i style="width:76%"></i></div><em>0.26</em></div>
+          <div class="wrow">Inverted gradient<div class="wbar"><i style="width:65%"></i></div><em>0.22</em></div>
+          <div class="wrow">Dryness<div class="wbar"><i style="width:29%"></i></div><em>0.10</em></div>
+          <div class="wrow">Methane<div class="wbar"><i style="width:24%"></i></div><em>0.08</em></div>
+        </div>
+        <div class="scale">
+          <div style="background:var(--ok)">Normal<small>&lt; 22</small></div>
+          <div style="background:var(--w);color:#1d1606">Waspada<small>22–45</small></div>
+          <div style="background:var(--s)">Siaga<small>45–70</small></div>
+          <div style="background:var(--a)">Awas<small>≥ 70</small></div>
+        </div>
+      </section>
+
+      <section style="display:grid;grid-template-columns:1fr 1fr;gap:40px">
+        <div class="sec-k mono" style="grid-column:1/-1;margin-bottom:-24px">05 · Access for everyone</div>
+        <p style="grid-column:1/-1;margin-bottom:-10px">Serverless platform (Firebase): a free public risk map, an owner dashboard, and data export for agencies. Public nodes grow into open peatland data.</p>
+        <div>
+          <div class="sec-k mono">Plans</div>
+          <table class="tiers">
+            <tr><td>Public</td><td>Free</td></tr>
+            <tr><td>Warga+</td><td>Rp29k/mo</td></tr>
+            <tr><td>Mitra Node</td><td>Rp149k/mo</td></tr>
+            <tr><td>Instansi</td><td>Rp2.5M+/mo</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="sec-k mono">Next steps</div>
+          <ul class="sens" style="margin-top:0;font-size:26px">
+            <li><i>→</i><div>Field prototype</div></li>
+            <li><i>→</i><div>Calibrate on real peat burns</div></li>
+            <li><i>→</i><div>Official KHG peat maps</div></li>
+            <li><i>→</i><div>Open peatland data</div></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="col" id="colR">
+      <section>
+        <div class="sec-k mono">03 · From readings to a location</div>
+        <h2>Many nodes, one fire point</h2>
+        <p>Nodes are installed as a grid. When several nearby nodes warm up, their readings are combined to <b>triangulate</b> where the fire is burning underground.</p>
+        <div style="border-radius:24px;overflow:hidden;border:1px solid var(--line);margin-top:26px"><img src="img/triangulation.png" alt="Triangulation schematic" style="display:block;width:100%;height:520px;object-fit:cover;object-position:50% 45%"></div>
+        <div class="cap">Schematic: distance rings from three warm nodes meet at the estimated fire location.</div>
+        <p style="margin-top:22px">Readings land in H3 hexagons: node cell ≈ 0.1 km² → warning sector ≈ 5 km² → regional ≈ 252 km². The worst node sets the sector status, neighbouring sectors are flagged, and village sirens watch a two-ring radius. Private nodes hide raw data, yet a Siaga or Awas still raises the sector.</p>
+      </section>
+
+
+      <section>
+        <div class="sec-k mono">04 · Simulation result</div>
+        <h2>Warning while the surface still looks normal</h2>
+        <div style="display:grid;grid-template-columns:470px 1fr;gap:34px;align-items:start">
+          <div class="light"><img src="img/fig4_timeline.png" alt="Simulation timeline"></div>
+          <div>
+            <p style="font-size:27px">30 simulated nodes in 3 peat landscapes, 14 days × 30 min = 20,190 readings. Underground ignition injected at node AGN-0003.</p>
+            <div class="mono" style="font-size:22px;color:var(--mute);margin:22px 0 12px">Time after simulated ignition</div>
+            <div class="big3" style="grid-template-columns:1fr;gap:12px;margin:0">
+              <div style="border-color:var(--w);display:flex;align-items:baseline;gap:20px"><b>7.5 h</b><span style="color:var(--w)">Waspada</span></div>
+              <div style="border-color:var(--s);display:flex;align-items:baseline;gap:20px"><b>13.0 h</b><span style="color:var(--s)">Siaga</span></div>
+              <div style="border-color:var(--a);display:flex;align-items:baseline;gap:20px"><b>19.5 h</b><span style="color:var(--a)">Awas</span></div>
+            </div>
+          </div>
+        </div>
+        <p style="margin-top:20px">Surface temperature stayed normal throughout; no false alarms on the synthetic baseline.</p>
+        <div class="note">Simulation with synthetic data. Not yet field-tested; score weights not yet field-calibrated.</div>
+      </section>
+    </div>
+  </div>
+  <script>
+    // ukur: bawah kolom vs atas footer (dibaca lewat --dump-dom)
+    window.addEventListener('load', () => setTimeout(() => {
+      const lim = document.querySelector('.foot').getBoundingClientRect().top;
+      const r = ['colL', 'colR'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().bottom));
+      document.body.setAttribute('data-fit', `limit=${Math.round(lim)} L=${r[0]} R=${r[1]}`);
+    }, 1500));
+  </script>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="foot">
+    <img src="img/qr.png" alt="QR code">
+    <div><div class="mono" style="font-size:26px;color:var(--dim)">Explore the live map</div><div class="url">agnitra-id.web.app</div></div>
+    <div class="tag"><span class="ember">Detect. Warn. Protect.</span><small>AISEEF 2026 · Innovation Science</small></div>
+  </footer>
+</div>
+</body>
+</html>

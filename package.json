@@ -1,0 +1,33 @@
+{
+  "name": "agnitra",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node server/seed.js",
+    "simulate": "node scripts/simulate-nodes.js",
+    "firms": "node scripts/ingest-firms.js",
+    "firms:dry": "node scripts/ingest-firms.js --dry"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Agnitra - sector-based early warning system for underground peat fire",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^11.10.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "firebase-admin": "^13.10.0",
+    "h3-js": "^4.5.0",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "topojson-client": "^3.1.0"
+  }
+}

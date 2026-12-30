@@ -1,0 +1,21 @@
+node_modules/
+.env
+/data/
+*.log
+secrets/
+
+.firebase/
+.env.*
+!.env.example
+.venv/
+__pycache__/
+
+# Video: sumber dan render terlalu besar untuk GitHub (batas 100 MB per file)
+/video/
+/media/video/
+
+# Catatan internal dan draf paper lomba (belum dipublikasikan)
+/docs/paper-draft.md
+/docs/paper-brief.md
+/docs/BRIEF-MEDIA.md
+/docs/VIDEO-V3-PLAN.md

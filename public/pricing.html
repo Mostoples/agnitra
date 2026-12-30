@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Langganan & Donasi · Agnitra</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .plan { display: flex; flex-direction: column; gap: 10px; }
+    .plan.hl { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember); }
+    .plan .price { font: 700 1.9rem var(--display); }
+    .plan .price small { font: 400 .8rem var(--font); color: var(--muted); }
+    .plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .9rem; flex: 1; }
+    .plan li::before { content: '✓ '; color: var(--lv0); }
+    .plan li.minus::before { content: '– '; color: var(--muted); }
+    .audience { font-size: .85rem; color: var(--muted); background: var(--panel-2); padding: 10px; border-radius: 10px; }
+    .amounts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .amounts button.on { border-color: var(--ember); color: var(--ember-2); }
+    .donor { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+    @media (max-width: 1000px) { .plans { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .plans { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <div class="page-head" style="text-align:center;max-width:760px;margin:auto">
+    <span class="eyebrow">Langganan</span>
+    <h1 style="font-size:clamp(2rem,4vw,3rem)">Gratis untuk semua, lebih untuk yang membutuhkan</h1>
+    <p class="muted">Peta risiko publik selalu gratis. Berlangganan untuk menghapus iklan, membuka ATLAS AI, dan mengelola node sendiri.</p>
+  </div>
+  <div class="plans" id="plans"></div>
+  <p class="small muted" style="text-align:center;margin-top:14px" id="sandbox-note"></p>
+
+  <section class="section" id="beli" style="padding-top:60px">
+    <div class="section-head"><span class="eyebrow">Punya node sendiri</span><h2>Dua cara memiliki node Agnitra</h2>
+      <p class="muted">Beli perangkatnya, atau langganan software dan dapatkan node pinjam pakai. Keduanya diakses dan dikelola dari web.</p></div>
+    <div class="grid grid-2" id="offers"></div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="grid grid-2">
+      <div class="card"><h3>⭐ Poin Agnitra</h3><p class="muted small">Poin memberi penghargaan bagi siapa pun yang membuat jaringan publik semakin kuat.</p>
+        <h4>Dapatkan</h4><div id="earn"></div><h4 style="margin-top:14px">Tukarkan</h4><div id="redeem"></div>
+        <a class="btn btn-sm" href="/dashboard" style="margin-top:12px">Tukar di dashboard →</a></div>
+      <div class="card" id="donasi"><h3>❤️ Donasi</h3>
+        <p class="muted small">Donasi membiayai node di sekolah dan desa rawan karhutla serta mendukung regu Masyarakat Peduli Api. Donatur yang masuk mendapat 1 poin per Rp1.000.</p>
+        <div class="amounts" id="amounts"></div>
+        <div class="row"><div><label>Nominal (Rp)</label><input type="number" id="amount" min="5000" step="1000" value="50000"></div><div><label>Nama (opsional)</label><input id="donor" placeholder="Anonim"></div></div>
+        <div class="field" style="margin-top:12px"><label>Pesan</label><input id="dmsg" maxlength="200" placeholder="Semoga gambut tetap basah"></div>
+        <button class="btn btn-primary btn-block" id="donate">Donasi sekarang</button>
+        <h4 style="margin-top:20px">Donatur terbaru</h4><div id="donors"></div></div>
+    </div>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+
+<script type="module">
+  import { initPage, api, rupiah, esc, toast, modal, ago } from '/assets/js/common.js';
+  const { user, config } = await initPage();
+  const cur = user?.plan || 'free';
+  if (config.sandbox_payment) document.getElementById('sandbox-note').textContent = 'Mode sandbox: pesanan dikonfirmasi manual oleh admin. Hubungkan payment gateway (Midtrans/Xendit) sebelum produksi.';
+
+  document.getElementById('plans').innerHTML = Object.entries(config.plans).map(([k, p]) => `
+    <div class="card plan ${k === 'warga_plus' ? 'hl' : ''}">
+      <div><strong style="font-size:1.2rem">${p.name}</strong>${k === 'warga_plus' ? ' <span class="badge" style="color:var(--ember-2)">Populer</span>' : ''}</div>
+      <div class="price">${p.price ? rupiah(p.price) : 'Gratis'} <small>${p.period}</small></div>
+      <div class="audience">🎯 ${p.audience}</div>
+      <ul>${p.features.map((f) => `<li>${f}</li>`).join('')}${p.limits.map((f) => `<li class="minus">${f}</li>`).join('')}</ul>
+      ${k === 'free' ? `<a class="btn btn-block" href="${user ? '/map' : '/login'}">${user ? 'Buka peta' : 'Masuk dengan Google'}</a>`
+        : k === 'instansi' ? `<button class="btn btn-block" data-plan="${k}">${cur === k ? 'Paket aktif · perpanjang' : 'Berlangganan'}</button><a class="small" href="mailto:halo@agnitra.id">atau hubungi tim untuk penawaran</a>`
+        : `<button class="btn ${k === 'warga_plus' ? 'btn-primary' : ''} btn-block" data-plan="${k}">${cur === k ? 'Paket aktif · perpanjang' : 'Berlangganan'}</button>`}
+    </div>`).join('');
+
+  document.getElementById('offers').innerHTML = config.offers.map((o) => `<div class="card"><h3>${o.title}</h3>
+    <div style="font:700 1.7rem var(--display)">${rupiah(o.price)} <small class="muted" style="font:400 .85rem var(--font)">${o.note}</small></div>
+    <p class="muted">${o.desc}</p><button class="btn btn-primary" data-offer="${o.id}">Pesan</button></div>`).join('');
+  document.getElementById('earn').innerHTML = config.points.earn.map((e) => `<div class="donor"><span>${e.label}</span><b>+${e.points}</b></div>`).join('');
+  document.getElementById('redeem').innerHTML = config.points.redeem.map((r) => `<div class="donor"><span>${r.label}</span><b>${r.cost}</b></div>`).join('');
+
+  async function checkout(body, label) {
+    if (body.kind !== 'donation' && !user) return (location.href = '/login?next=/pricing');
+    try {
+      const p = await api('/checkout', { body });
+      modal(`<h3>Pesanan tercatat ✅</h3><p>${label}</p><div style="font:700 1.8rem var(--display);margin-bottom:14px">${rupiah(p.amount)}</div>
+        <p class="small muted">Mode sandbox: belum ada payment gateway. Pesanan #${p.id.slice(-6)} akan diaktifkan setelah dikonfirmasi admin Agnitra${body.kind === 'donation' ? ', lalu nama Anda tampil di daftar donatur' : ''}.</p>`);
+    } catch (e) { toast(e.message, 'err'); }
+  }
+  document.querySelectorAll('[data-plan]').forEach((b) => b.onclick = () => checkout({ kind: 'subscription', plan: b.dataset.plan }, `Langganan ${config.plans[b.dataset.plan].name} (30 hari)`));
+  document.querySelectorAll('[data-offer]').forEach((b) => b.onclick = () => checkout({ kind: 'node', offer: b.dataset.offer }, config.offers.find((o) => o.id === b.dataset.offer).title));
+
+  const amt = document.getElementById('amount');
+  document.getElementById('amounts').innerHTML = [25000, 50000, 100000, 250000, 1000000].map((v) => `<button class="btn btn-sm" data-v="${v}">${rupiah(v)}</button>`).join('');
+  document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { amt.value = b.dataset.v; document.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b)); });
+  document.getElementById('donate').onclick = () => checkout({ kind: 'donation', amount: amt.value, donor_name: document.getElementById('donor').value || user?.name, message: document.getElementById('dmsg').value }, 'Donasi untuk Agnitra');
+  const donors = await api('/donations/recent');
+  document.getElementById('donors').innerHTML = donors.map((d) => `<div class="donor"><span><b>${esc(d.name)}</b>${d.message ? ` · <span class="muted">“${esc(d.message)}”</span>` : ''}</span><span>${rupiah(d.amount)}</span></div>`).join('') || '<div class="muted small">Jadilah yang pertama!</div>';
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+</script>
+</body>
+</html>

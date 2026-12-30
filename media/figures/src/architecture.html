@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agnitra architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #fff; font-family: Inter, sans-serif; }
+  svg { display: block; }
+  .t { font: 600 15px 'Space Grotesk'; fill: #1d140e; }
+  .s { font: 400 11.5px Inter; fill: #5b4c42; }
+  .k { font: 600 10px Inter; fill: #e3541a; letter-spacing: .08em; }
+  .box { fill: #fff; stroke: #e3d8cd; stroke-width: 1.5; }
+  .hl { fill: #fff6f0; stroke: #e3541a; stroke-width: 1.8; }
+  .ar { stroke: #8f7f73; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+  .lab { font: 500 10.5px Inter; fill: #8f7f73; }
+</style>
+</head>
+<body>
+<svg id="fig" width="1200" height="560" viewBox="0 0 1200 560">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8f7f73"/></marker></defs>
+
+  <!-- Field layer -->
+  <text x="40" y="34" class="k">FIELD · PEATLAND SECTOR</text>
+  <rect x="30" y="50" width="300" height="250" rx="16" class="hl"/>
+  <text x="50" y="82" class="t">Multi-depth sensor node</text>
+  <text x="50" y="106" class="s">• Thermistors: surface, −30, −60, −100 cm</text>
+  <text x="50" y="126" class="s">• Peat moisture, water-table depth</text>
+  <text x="50" y="146" class="s">• Air shield: temperature, RH (CO, CH₄ optional)</text>
+  <text x="50" y="166" class="s">• 20 W solar, LiFePO₄, LoRa / 4G</text>
+  <text x="50" y="196" class="t" style="font-size:13px">On-node risk score 0–100</text>
+  <text x="50" y="218" class="s">deep heat · inverted gradient · CO · CH₄ · dryness</text>
+  <text x="50" y="246" class="s">Signed in with its own device account;</text>
+  <text x="50" y="264" class="s">writes readings every 5–30 min.</text>
+  <text x="50" y="286" class="lab">Position: H3 cell, resolution 9 (≈0.1 km²)</text>
+
+  <rect x="30" y="340" width="300" height="160" rx="16" class="box"/>
+  <text x="50" y="372" class="t">Settlement warning device</text>
+  <text x="50" y="396" class="s">Siren + 4-colour LED at village hall/school</text>
+  <text x="50" y="416" class="s">Watches its ring of sectors (H3 k = 2)</text>
+  <text x="50" y="436" class="s">Polls public sector status every 60 s</text>
+  <text x="50" y="470" class="lab">Reads only public status · no credentials</text>
+
+  <!-- Platform -->
+  <text x="430" y="34" class="k">CENTRAL DATA PLATFORM</text>
+  <rect x="420" y="50" width="340" height="450" rx="16" class="box"/>
+  <rect x="440" y="72" width="300" height="70" rx="12" class="hl"/>
+  <text x="458" y="100" class="t">Realtime database</text>
+  <text x="458" y="122" class="s">readings · latest · status · alerts</text>
+  <rect x="440" y="158" width="300" height="92" rx="12" class="box"/>
+  <text x="458" y="186" class="t">Sector aggregation (H3)</text>
+  <text x="458" y="204" class="s">res 9 node → res 7 sector (≈5 km²) → res 5</text>
+  <text x="458" y="222" class="s">sector status = highest node status;</text>
+  <text x="458" y="239" class="s">fire point triangulated; neighbours k = 1</text>
+  <rect x="440" y="266" width="300" height="92" rx="12" class="box"/>
+  <text x="458" y="294" class="t">Access rules</text>
+  <text x="458" y="316" class="s">public / private nodes · owner · super admin</text>
+  <text x="458" y="336" class="s">private Siaga/Awas still raises its sector</text>
+  <rect x="440" y="374" width="300" height="106" rx="12" class="box"/>
+  <text x="458" y="402" class="t">Open data → big data</text>
+  <text x="458" y="424" class="s">Historical time series of every public node,</text>
+  <text x="458" y="444" class="s">exportable for research and agencies</text>
+
+  <!-- Users -->
+  <text x="860" y="34" class="k">USERS</text>
+  <rect x="850" y="50" width="320" height="120" rx="16" class="box"/>
+  <text x="870" y="82" class="t">Public risk map (free)</text>
+  <text x="870" y="106" class="s">Google sign-in, sector status on OpenStreetMap,</text>
+  <text x="870" y="126" class="s">smoke reports, points</text>
+  <rect x="850" y="190" width="320" height="120" rx="16" class="box"/>
+  <text x="870" y="222" class="t">Node owner dashboard</text>
+  <text x="870" y="246" class="s">public/private toggle, history, device keys,</text>
+  <text x="870" y="266" class="s">settlement sirens</text>
+  <rect x="850" y="330" width="320" height="170" rx="16" class="box"/>
+  <text x="870" y="362" class="t">Agencies & super admin</text>
+  <text x="870" y="386" class="s">full historical data, CSV export,</text>
+  <text x="870" y="406" class="s">alerts, reports, subscriptions</text>
+  <text x="870" y="436" class="t" style="font-size:13px">ATLAS assistant</text>
+  <text x="870" y="458" class="s">sector and node summaries for subscribers</text>
+
+  <!-- Arrows -->
+  <path class="ar" d="M330 160 H418"/><text x="342" y="150" class="lab">readings</text>
+  <path class="ar" d="M420 420 H334"/><text x="344" y="410" class="lab">sector status</text>
+  <path class="ar" d="M760 110 H848"/>
+  <path class="ar" d="M760 250 H848"/>
+  <path class="ar" d="M760 415 H848"/>
+  <text x="772" y="100" class="lab">live</text>
+
+  <text x="30" y="540" class="lab">Figure 1. Agnitra system architecture. The platform runs serverless on Firebase (Hosting, Authentication, Realtime Database); access is enforced by database security rules.</text>
+</svg>
+</body>
+</html>

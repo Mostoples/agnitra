@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agnitra · Peringatan Dini Kebakaran Gambut</title>
+  <meta name="description" content="Agnitra: sector-based early warning system for underground peat fire detection using multi-depth sensor networks and remote laser gas sensing.">
+  <script>
+    // Terapkan tema & bahasa sebelum render agar tidak berkedip.
+    try { const t = localStorage.getItem('agn_theme'); if (t) document.documentElement.dataset.theme = t;
+          const l = localStorage.getItem('agn_lang'); if (l) document.documentElement.lang = l; } catch (e) {}
+  </script>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/landing.css">
+</head>
+<body class="landing is-loading">
+
+<div id="preloader" aria-hidden="true">
+  <div class="pl-inner">
+    <svg width="140" height="140" viewBox="-70 -70 140 140">
+      <defs><linearGradient id="plg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e8401c"/></linearGradient></defs>
+      <polygon class="pl-hex" points="0,-64 55.4,-32 55.4,32 0,64 -55.4,32 -55.4,-32" fill="none" stroke="url(#plg)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M0 -34c5 16 22 22 22 42a22 22 0 0 1-44 0c0-10 6-16 10-22 0 9 3 13 9 13-3-10-3-20 3-33z" fill="url(#plg)" opacity=".9"/>
+    </svg>
+    <div class="pl-count"><span id="plNum">0</span>%</div>
+    <div class="pl-caption mono" data-i18n="pl.caption"></div>
+    <div class="pl-bar"><i id="plBar"></i></div>
+  </div>
+</div>
+
+<canvas id="hexfield" aria-hidden="true"></canvas>
+<canvas id="hex3d" aria-hidden="true"></canvas>
+<div id="hxCards" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="lnav" id="lnav">
+  <a href="#hero" class="lnav-logo" aria-label="Agnitra">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e8401c"/></linearGradient></defs>
+      <polygon points="16,1 29,8.5 29,23.5 16,31 3,23.5 3,8.5" fill="none" stroke="url(#lg)" stroke-width="2"/>
+      <path d="M16 7c1 4 5 6 5 10.5a5 5 0 0 1-10 0c0-2.4 1.6-4 2.4-5.6 0 2.4.8 3.2 2.4 3.2-.8-2.4-.8-5 .2-8.1z" fill="url(#lg)"/></svg>
+    AGNITRA
+  </a>
+  <nav class="lnav-links" id="navLinks">
+    <a href="#problem" data-i18n="nav.problem"></a>
+    <a href="#node" data-i18n="nav.node"></a>
+    <a href="#sector" data-i18n="nav.sector"></a>
+    <a href="#flow" data-i18n="nav.flow"></a>
+    <a href="#atlas">ATLAS</a>
+    <a href="#plans" data-i18n="nav.plans"></a>
+    <a href="/map" data-i18n="nav.map"></a>
+    <a href="/login" class="nav-auth-m" data-i18n="nav.login"></a>
+  </nav>
+  <div class="lnav-tools">
+    <div class="seg" role="group" aria-label="Language"><button data-lang="id">ID</button><button data-lang="en">EN</button></div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"></button>
+    <a href="/login" class="lbtn lbtn-ghost lbtn-sm" id="authBtn" data-i18n="nav.login"></a>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<aside class="rail" id="rail" aria-hidden="true"><div class="rail-track"><i id="railBar"></i></div><div class="rail-label mono" id="railLabel">01 / Hero</div></aside>
+
+<main>
+  <section id="hero" class="hero" data-label="01 / Hero">
+    <!-- latar video looping: cuplikan footage Blender video company profile v3 (tanpa teks), 18,5 dtk -->
+    <div class="hero-video" aria-hidden="true">
+      <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="/assets/media/hero-poster.jpg">
+        <source src="/assets/media/hero-loop.webm" type="video/webm">
+        <source src="/assets/media/hero-loop.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="hero-top mono">
+      <span class="tag"><i></i><span data-i18n="hero.tag"></span></span>
+      <span class="readout">
+        <span class="k" data-i18n="hero.ro1"></span><span class="v" id="roNodes">–</span>
+        <span class="k" data-i18n="hero.ro2"></span><span class="v" id="roAlert" style="color:var(--ember)">–</span>
+      </span>
+    </div>
+    <div class="hero-copy">
+      <h1 class="display hero-title">
+        <span class="line"><span class="split" data-i18n="hero.l1"></span></span>
+        <span class="line"><span class="split" data-i18n="hero.l2"></span></span>
+        <span class="line"><span class="split grad-text" data-i18n="hero.l3"></span></span>
+      </h1>
+      <p class="hero-sub reveal" data-i18n="hero.sub"></p>
+      <div class="hero-cta reveal">
+        <a href="/map" class="lbtn lbtn-primary"><span data-i18n="hero.cta1"></span><span class="arr">→</span></a>
+        <a href="#node" class="lbtn lbtn-ghost" data-i18n="hero.cta2"></a>
+      </div>
+    </div>
+    <div class="hero-meta mono reveal">
+      <div><span data-i18n="hero.m1k"></span><b data-i18n="hero.m1v"></b></div>
+      <div><span data-i18n="hero.m2k"></span><b data-i18n="hero.m2v"></b></div>
+      <div><span data-i18n="hero.m3k"></span><b>H3 · res 7 / 9</b></div>
+    </div>
+    <div class="marquee mono" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+  </section>
+
+  <section id="problem" class="l-sec" data-label="02 / Problem">
+    <div class="wrap">
+      <p class="eyebrow mono reveal"><span>02</span><b data-i18n="prob.eyebrow"></b></p>
+      <h2 class="kinetic display h-lg reveal" data-i18n-html="prob.title"></h2>
+      <p class="lead reveal" data-i18n="prob.lead"></p>
+      <div class="stats">
+        <article class="stat glass reveal"><div class="stat-num display"><span class="count" data-to="100">0</span><small>cm</small></div><p class="stat-k mono" data-i18n="prob.s1k"></p><p class="stat-d" data-i18n="prob.s1d"></p></article>
+        <article class="stat glass reveal"><div class="stat-num display"><span class="count" data-to="600">0</span><small>°C</small></div><p class="stat-k mono" data-i18n="prob.s2k"></p><p class="stat-d" data-i18n="prob.s2d"></p></article>
+        <article class="stat glass reveal"><div class="stat-num display"><span class="count" data-to="40">0</span><small data-i18n="prob.s3u"></small></div><p class="stat-k mono" data-i18n="prob.s3k"></p><p class="stat-d" data-i18n="prob.s3d"></p></article>
+      </div>
+      <div class="pains reveal">
+        <div class="pain"><span class="mono">A</span><p data-i18n="prob.p1"></p></div>
+        <div class="pain"><span class="mono">B</span><p data-i18n="prob.p2"></p></div>
+        <div class="pain"><span class="mono">C</span><p data-i18n="prob.p3"></p></div>
+        <div class="pain pain-hl"><span class="mono">ID</span><p data-i18n="prob.p4"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="node" class="l-sec node-sec" data-label="03 / Node">
+    <div class="node-pin">
+      <div>
+        <p class="eyebrow mono"><span>03</span><b data-i18n="node.eyebrow"></b></p>
+        <h2 class="display h-lg" data-i18n-html="node.title"></h2>
+        <p class="lead" data-i18n="node.lead"></p>
+        <div class="spec-list" id="specList">
+          <div class="spec" data-i="0"><span class="mono">01</span><div><b data-i18n="node.p1t"></b><small data-i18n="node.p1d"></small></div></div>
+          <div class="spec" data-i="1"><span class="mono">02</span><div><b data-i18n="node.p2t"></b><small data-i18n="node.p2d"></small></div></div>
+          <div class="spec" data-i="2"><span class="mono">03</span><div><b data-i18n="node.p3t"></b><small data-i18n="node.p3d"></small></div></div>
+          <div class="spec" data-i="3"><span class="mono">04</span><div><b data-i18n="node.p4t"></b><small data-i18n="node.p4d"></small></div></div>
+        </div>
+      </div>
+      <svg class="node-svg" id="nodeSvg" viewBox="0 0 520 720" role="img" aria-label="Exploded view of an Agnitra sensor node">
+        <defs>
+          <linearGradient id="soilG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3d28"/><stop offset="1" stop-color="#1c120b"/></linearGradient>
+          <radialGradient id="emberG"><stop offset="0" stop-color="#ffd27a"/><stop offset=".4" stop-color="#ff6a2b" stop-opacity=".9"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></radialGradient>
+          <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f6a66"/><stop offset=".5" stop-color="#c9c3bd"/><stop offset="1" stop-color="#6f6a66"/></linearGradient>
+          <linearGradient id="pv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a5f"/><stop offset="1" stop-color="#0b1a2c"/></linearGradient>
+        </defs>
+        <!-- tanah gambut -->
+        <rect x="0" y="380" width="520" height="340" fill="url(#soilG)" rx="18"/>
+        <path d="M0 380 C80 372 160 386 260 378 S440 386 520 378" stroke="#52c48f" stroke-width="5" fill="none"/>
+        <g class="soil-l" stroke-dasharray="4 6"><path d="M0 470h520M0 560h520M0 660h520"/></g>
+        <circle id="emberBlob" cx="390" cy="640" r="90" fill="url(#emberG)" opacity=".85"/>
+        <!-- probe multi-kedalaman -->
+        <g class="part" data-part="3">
+          <rect x="196" y="380" width="14" height="300" rx="5" fill="url(#metal)"/>
+          <circle cx="203" cy="392" r="8" fill="#2f9e6b"/><circle cx="203" cy="470" r="8" fill="#e6b422"/>
+          <circle cx="203" cy="560" r="8" fill="#f07a1a"/><circle cx="203" cy="660" r="8" fill="#d62f2f"/>
+          <g class="callout"><path d="M215 470h40M215 560h40M215 660h40" stroke="#ff6a2b"/><text x="262" y="474">−30 cm</text><text x="262" y="564">−60 cm</text><text x="262" y="664">−100 cm · 71°C</text></g>
+        </g>
+        <!-- tiang -->
+        <g class="part" data-part="2"><rect x="198" y="150" width="10" height="232" rx="3" fill="url(#metal)"/></g>
+        <!-- kepala laser TDLAS -->
+        <g class="part" data-part="1">
+          <rect x="214" y="248" width="70" height="34" rx="8" fill="#2b231d" stroke="#ff6a2b"/>
+          <circle cx="284" cy="265" r="7" fill="#ff6a2b"/>
+          <path id="laserBeam" d="M291 265 L500 330" stroke="#ff6a2b" stroke-width="2" stroke-dasharray="6 6"/>
+          <g class="callout"><text x="300" y="250">TDLAS · CO / CH₄</text></g>
+        </g>
+        <!-- unit kontrol + baterai -->
+        <g class="part" data-part="1">
+          <rect x="150" y="176" width="106" height="62" rx="10" fill="#2b231d" stroke="rgba(255,190,140,.35)"/>
+          <rect x="162" y="190" width="40" height="8" rx="3" fill="#52c48f"/><rect x="162" y="206" width="70" height="6" rx="3" fill="#7f7166"/><rect x="162" y="218" width="54" height="6" rx="3" fill="#7f7166"/>
+          <g class="callout"><text x="40" y="214">MCU · LoRa</text></g>
+        </g>
+        <!-- panel surya + antena -->
+        <g class="part" data-part="0">
+          <path d="M120 120 L290 96 L300 140 L130 166 Z" fill="url(#pv)" stroke="#5b7cff" stroke-opacity=".5"/>
+          <path d="M162 113 L172 160 M205 107 L215 154 M248 101 L258 148" stroke="#5b7cff" stroke-opacity=".4"/>
+          <rect x="290" y="40" width="4" height="70" fill="url(#metal)"/><circle cx="292" cy="38" r="6" fill="#ff6a2b"/>
+          <g class="callout"><text x="310" y="60">Solar 20 W · LoRa / 4G</text></g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="sector" class="l-sec" data-label="04 / Sector">
+    <div class="wrap sector-grid">
+      <div>
+        <p class="eyebrow mono reveal"><span>04</span><b data-i18n="sec.eyebrow"></b></p>
+        <h2 class="display h-lg reveal" data-i18n-html="sec.title"></h2>
+        <p class="lead reveal" data-i18n="sec.lead"></p>
+        <div style="margin-top:30px" class="reveal">
+          <div class="seg big" id="simSeg">
+            <button data-step="0" class="on" data-i18n="sec.t0"></button>
+            <button data-step="1" data-i18n="sec.t1"></button>
+            <button data-step="2" data-i18n="sec.t2"></button>
+            <button data-step="3" data-i18n="sec.t3"></button>
+          </div>
+          <p class="sim-note" id="simNote"></p>
+        </div>
+      </div>
+      <div class="glass hexmap reveal">
+        <svg id="hexSvg" viewBox="0 0 460 400" aria-label="H3 sector simulation"></svg>
+        <div class="lv-legend mono" id="legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="flow" class="l-sec" data-label="05 / Flow">
+    <div class="wrap">
+      <p class="eyebrow mono reveal"><span>05</span><b data-i18n="flow.eyebrow"></b></p>
+      <h2 class="display h-lg reveal" data-i18n-html="flow.title"></h2>
+      <div class="flow">
+        <article class="glass reveal"><span class="n">01</span><span class="mono" data-i18n="flow.k1"></span><h3 data-i18n="flow.t1"></h3><p data-i18n="flow.d1"></p></article>
+        <article class="glass reveal"><span class="n">02</span><span class="mono" data-i18n="flow.k2"></span><h3 data-i18n="flow.t2"></h3><p data-i18n="flow.d2"></p></article>
+        <article class="glass reveal"><span class="n">03</span><span class="mono" data-i18n="flow.k3"></span><h3 data-i18n="flow.t3"></h3><p data-i18n="flow.d3"></p></article>
+        <article class="glass reveal"><span class="n">04</span><span class="mono" data-i18n="flow.k4"></span><h3 data-i18n="flow.t4"></h3><p data-i18n="flow.d4"></p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="atlas" class="l-sec" data-label="06 / ATLAS">
+    <div class="wrap atlas-grid">
+      <div class="reveal">
+        <div class="orb"></div>
+        <p class="eyebrow mono"><span>06</span><b>ATLAS AI</b></p>
+        <h2 class="display h-lg" data-i18n-html="atlas.title"></h2>
+        <p class="lead" data-i18n="atlas.lead"></p>
+        <ul class="ticks"><li data-i18n="atlas.f1"></li><li data-i18n="atlas.f2"></li><li data-i18n="atlas.f3"></li></ul>
+      </div>
+      <div class="glass chat reveal">
+        <div class="bubble u" data-i18n="atlas.q1"></div>
+        <div class="bubble a" data-i18n-html="atlas.a1"></div>
+        <div class="bubble u" data-i18n="atlas.q2"></div>
+        <div class="bubble a" data-i18n-html="atlas.a2"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plans" class="l-sec" data-label="07 / Plans">
+    <div class="wrap">
+      <p class="eyebrow mono reveal"><span>07</span><b data-i18n="plans.eyebrow"></b></p>
+      <h2 class="display h-lg reveal" data-i18n-html="plans.title"></h2>
+      <p class="lead reveal" data-i18n="plans.lead"></p>
+      <div class="cards3">
+        <article class="glass reveal"><span class="mono" style="color:var(--moss)" data-i18n="plans.a1k"></span><h3 data-i18n="plans.a1t"></h3><p data-i18n="plans.a1d"></p><div class="price" data-i18n-html="plans.a1p"></div><a class="link-arrow" href="/login" data-i18n="plans.a1c"></a></article>
+        <article class="glass reveal hl"><span class="mono" style="color:var(--ember)" data-i18n="plans.a2k"></span><h3 data-i18n="plans.a2t"></h3><p data-i18n="plans.a2d"></p><div class="price" data-i18n-html="plans.a2p"></div><a class="link-arrow" href="/pricing#beli" data-i18n="plans.a2c"></a></article>
+        <article class="glass reveal"><span class="mono" style="color:var(--gold)" data-i18n="plans.a3k"></span><h3 data-i18n="plans.a3t"></h3><p data-i18n="plans.a3d"></p><div class="price" data-i18n-html="plans.a3p"></div><a class="link-arrow" href="/pricing" data-i18n="plans.a3c"></a></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="impact" class="l-sec" data-label="08 / Live">
+    <div class="wrap">
+      <p class="eyebrow mono reveal"><span>08</span><b data-i18n="imp.eyebrow"></b></p>
+      <h2 class="display h-lg reveal" data-i18n-html="imp.title"></h2>
+      <div class="impact">
+        <article class="glass reveal"><div class="stat-num display"><span class="count" id="stNodes" data-to="0">0</span></div><p class="stat-k mono" data-i18n="imp.k1"></p></article>
+        <article class="glass reveal"><div class="stat-num display"><span class="count" id="stSectors" data-to="0">0</span></div><p class="stat-k mono" data-i18n="imp.k2"></p></article>
+        <article class="glass reveal"><div class="stat-num display"><span class="count" id="stReadings" data-to="0" data-sep="1">0</span></div><p class="stat-k mono" data-i18n="imp.k3"></p></article>
+        <article class="glass reveal"><div class="stat-num display"><span class="count" id="stAlert" data-to="0">0</span></div><p class="stat-k mono" data-i18n="imp.k4"></p></article>
+      </div>
+      <div class="glass model-wrap reveal hidden" id="modelWrap"></div>
+      <p class="model-credit mono" id="modelCredit"></p>
+    </div>
+  </section>
+
+  <section id="contact" class="l-sec" data-label="09 / Join">
+    <div class="wrap glass cta-big reveal">
+      <p class="eyebrow mono" style="justify-content:center"><span>09</span><b data-i18n="cta.eyebrow"></b></p>
+      <h2 class="display h-xl" data-i18n-html="cta.title"></h2>
+      <p class="lead" style="margin-inline:auto" data-i18n="cta.lead"></p>
+      <div class="hero-cta">
+        <a class="lbtn lbtn-primary" href="/pricing#donasi"><span data-i18n="cta.b1"></span><span class="arr">→</span></a>
+        <a class="lbtn lbtn-ghost" href="/about" data-i18n="cta.b2"></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="lfoot">
+  <div class="wrap">
+    <span>© <span id="yr"></span> Agnitra · <span data-i18n="foot.tag"></span></span>
+    <span><a href="/map" data-i18n="nav.map"></a> · <a href="/pricing" data-i18n="nav.plans"></a> · <a href="/about" data-i18n="foot.about"></a> · Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="module" src="/assets/js/landing.js"></script>
+</body>
+</html>
